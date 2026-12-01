@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/tmux-revamped/tmux-ram-revamped/compare/v4.0.0...v4.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([3cf576b](https://github.com/tmux-revamped/tmux-ram-revamped/commit/3cf576b004832b0d129e06e50ba92c106f84d971))
+
 # [4.0.0](https://github.com/tmux-revamped/tmux-ram-revamped/compare/v3.0.0...v4.0.0) (2026-11-19)
 
 
