@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/ram_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/ram_helpers.bash"
@@ -425,4 +424,16 @@ STUB
   # Assert
   run grep '^settings' <<<"${output}"
   [[ "${output}" == "settings           warn     unknown values: render=both history_size=lots" ]]
+}
+
+@test "commands - a variable shaped like a number setting that is no setting is ignored" {
+  # Arrange
+  local stray=wide
+
+  # Act
+  RAM_REVAMPED_STRAY_WIDTH="${stray}" tool version
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${lines[0]}" == "ram-revamped "* ]]
 }

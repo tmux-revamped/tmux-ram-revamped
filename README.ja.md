@@ -125,7 +125,7 @@ set -g status-right '#{ram_fg_color}#{ram_icon} #{ram_percentage}#[default] '
 
 ### ラベルと幅
 
-`@ram_revamped_<metric>_label` は、値が空でないときだけ、1 つの指標の前にアイコンや語を表示します。`@ram_revamped_icons` を `nerd` にすると、下の各指標に Nerd Font の記号のラベルが付きます。指標ごとのラベルはこのセットより優先され、空にしたラベルは既定値を意味するので記号は残ります。既定の `ascii` はラベルを付けません。
+`@ram_revamped_<metric>_label` は、値が空でないときだけ、1 つの指標の前にアイコンや語を表示します。`@ram_revamped_icons` を `nerd` にすると、下の各指標に Nerd Font の記号のラベルが付きます。指標ごとのラベルはこのセットより優先され、空にしたラベルは既定値を意味するので記号は残ります。ラベルも記号も出さないには、ラベルを `off` にします。既定の `ascii` はラベルを付けません。
 
 | 指標 | `nerd` のグリフ |
 |:-----|:----------------|

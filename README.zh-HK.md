@@ -125,7 +125,7 @@ set -g status-right '#{ram_fg_color}#{ram_icon} #{ram_percentage}#[default] '
 
 ### 標籤和闊度
 
-`@ram_revamped_<metric>_label` 在某個指標之前顯示圖示或文字，只在該值非空時顯示。把 `@ram_revamped_icons` 設為 `nerd` 會為下面每個指標加上 Nerd Font 符號標籤。指標自己的標籤優先於這一套符號，設為空的標籤代表預設值，所以符號保留。預設的 `ascii` 不加標籤。
+`@ram_revamped_<metric>_label` 在某個指標之前顯示圖示或文字，只在該值非空時顯示。把 `@ram_revamped_icons` 設為 `nerd` 會為下面每個指標加上 Nerd Font 符號標籤。指標自己的標籤優先於這一套符號，設為空的標籤代表預設值，所以符號保留。把標籤設為 `off`，就既不顯示標籤也不顯示符號。預設的 `ascii` 不加標籤。
 
 | 指標 | `nerd` 圖示 |
 |:-----|:------------|

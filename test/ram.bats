@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/ram_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/ram_helpers.bash"
@@ -9,7 +8,7 @@ shown() {
 }
 
 each() {
-  lib_run ram 'ram_revamped_load; for metric in '"$1"'; do ram_revamped_show "${metric}"; done'
+  lib_run ram 'ram_revamped_load; for metric in '"$1""; do ram_revamped_show \"\${metric}\"; done"
 }
 
 status_of() {
@@ -69,7 +68,7 @@ status_of() {
 
 @test "ram - the icon is one, two or three bars as the used memory crosses 50 and 85 percent" {
   # Arrange
-  local script='ram_revamped_load; for percent in 49 50 84 85; do RAM_REVAMPED_S_percent="${percent}"; ram_revamped_show icon; done'
+  local script="ram_revamped_load; for percent in 49 50 84 85; do RAM_REVAMPED_S_percent=\"\${percent}\"; ram_revamped_show icon; done"
 
   # Act
   lib_run ram "${script}"
@@ -92,7 +91,7 @@ status_of() {
   option low_bg_color '#[bg=black]'
   option medium_bg_color '#[bg=blue]'
   option high_bg_color '#[bg=white]'
-  local script='ram_revamped_load; for percent in 10 60 90; do RAM_REVAMPED_S_percent="${percent}"; ram_revamped_show icon; ram_revamped_show fg_color; ram_revamped_show bg_color; done'
+  local script="ram_revamped_load; for percent in 10 60 90; do RAM_REVAMPED_S_percent=\"\${percent}\"; ram_revamped_show icon; ram_revamped_show fg_color; ram_revamped_show bg_color; done"
 
   # Act
   lib_run ram "${script}"
@@ -108,7 +107,7 @@ status_of() {
   option high_fg_color high
   option medium_thresh 10
   option high_thresh 20
-  local script='ram_revamped_load; for percent in 9 10 20; do RAM_REVAMPED_S_percent="${percent}"; ram_revamped_show fg_color; done; RAM_REVAMPED_S_medium_thresh=x; RAM_REVAMPED_S_high_thresh=y; for percent in 20 50 85; do RAM_REVAMPED_S_percent="${percent}"; ram_revamped_show fg_color; done'
+  local script="ram_revamped_load; for percent in 9 10 20; do RAM_REVAMPED_S_percent=\"\${percent}\"; ram_revamped_show fg_color; done; RAM_REVAMPED_S_medium_thresh=x; RAM_REVAMPED_S_high_thresh=y; for percent in 20 50 85; do RAM_REVAMPED_S_percent=\"\${percent}\"; ram_revamped_show fg_color; done"
 
   # Act
   lib_run ram "${script}"
@@ -123,7 +122,7 @@ status_of() {
   option low_fg_color low
   option medium_fg_color medium
   option high_fg_color high
-  local script='ram_revamped_load; for pressure in 3 55 90; do RAM_REVAMPED_S_pressure="${pressure}"; ram_revamped_show pressure_fg_color; done'
+  local script="ram_revamped_load; for pressure in 3 55 90; do RAM_REVAMPED_S_pressure=\"\${pressure}\"; ram_revamped_show pressure_fg_color; done"
 
   # Act
   lib_run ram "${script}"
@@ -136,7 +135,7 @@ status_of() {
   # Arrange
   option swap_active_icon '!'
   option swap_active_color '#[fg=red]'
-  local script='ram_revamped_load; for swap in 0 1 40; do RAM_REVAMPED_S_swap="${swap}"; printf "[%s]" "${swap}"; ram_revamped_show swap_icon; ram_revamped_show swap_color; done'
+  local script="ram_revamped_load; for swap in 0 1 40; do RAM_REVAMPED_S_swap=\"\${swap}\"; printf \"[%s]\" \"\${swap}\"; ram_revamped_show swap_icon; ram_revamped_show swap_color; done"
 
   # Act
   lib_run ram "${script}"
@@ -217,7 +216,7 @@ status_of() {
 
 @test "ram - the trend compares the newest sample with the oldest: three points or more move it off steady" {
   # Arrange
-  local script='ram_revamped_load; for ram_test_samples in "40 41 43" "40 60 42" "43 41 40" "40" "x 40 y 50"; do RAM_REVAMPED_S_history="${ram_test_samples}"; ram_revamped_show trend; done'
+  local script="ram_revamped_load; for ram_test_samples in \"40 41 43\" \"40 60 42\" \"43 41 40\" \"40\" \"x 40 y 50\"; do RAM_REVAMPED_S_history=\"\${ram_test_samples}\"; ram_revamped_show trend; done"
 
   # Act
   lib_run ram "${script}"
@@ -236,7 +235,7 @@ status_of() {
   option trend_down down
   option trend_flat flat
   option trend_threshold 10
-  local script='ram_revamped_load; for ram_test_samples in "40 49" "40 50" "50 40"; do RAM_REVAMPED_S_history="${ram_test_samples}"; ram_revamped_show trend; done; RAM_REVAMPED_S_trend_threshold=x; RAM_REVAMPED_S_history="40 43"; ram_revamped_show trend'
+  local script="ram_revamped_load; for ram_test_samples in \"40 49\" \"40 50\" \"50 40\"; do RAM_REVAMPED_S_history=\"\${ram_test_samples}\"; ram_revamped_show trend; done; RAM_REVAMPED_S_trend_threshold=x; RAM_REVAMPED_S_history=\"40 43\"; ram_revamped_show trend"
 
   # Act
   lib_run ram "${script}"
@@ -336,6 +335,19 @@ status_of() {
   # Assert
   [[ "${lines[0]}" == "M: 42%" ]]
   [[ "${lines[1]}" == $'\xf3\xb0\xbe\xb4 25%' ]]
+}
+
+@test "ram - in the nerd set a label set to off prints the value with no label and no glyph" {
+  # Arrange
+  sampled
+  option icons nerd
+  option percentage_label off
+
+  # Act
+  each "percentage"
+
+  # Assert
+  [[ "${output}" == "42%" ]]
 }
 
 @test "ram - the plain set labels nothing" {
@@ -554,7 +566,7 @@ status_of() {
 
 @test "ram - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(ram_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if ram_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(ram_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if ram_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run ram "${script}"

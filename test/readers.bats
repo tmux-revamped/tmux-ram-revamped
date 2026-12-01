@@ -1,11 +1,10 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/ram_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/ram_helpers.bash"
 
 sample() {
-  lib_run ram 'RAM_REVAMPED_WANT="'"${1:-}"'"; ram_revamped_load; ram_revamped_refresh; printf "stored=%s\n" "${RAM_REVAMPED_STORED}"'
+  lib_run ram 'RAM_REVAMPED_WANT="'"${1:-}""\"; ram_revamped_load; ram_revamped_refresh; printf \"stored=%s\\n\" \"\${RAM_REVAMPED_STORED}\""
 }
 
 @test "readers - on macOS a sample turns the pages of vm_stat into every figure" {
@@ -349,7 +348,8 @@ Cached: 512 kB"
   macos
   pages
   swapping
-  export LC_ALL=pt_BR.UTF-8 LC_NUMERIC=pt_BR.UTF-8
+  export LC_ALL=pt_BR.UTF-8
+  export LC_NUMERIC=pt_BR.UTF-8
 
   # Act
   sample

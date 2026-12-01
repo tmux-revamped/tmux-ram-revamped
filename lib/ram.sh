@@ -3,17 +3,17 @@
 [ -n "${RAM_REVAMPED_RAM_LOADED:-}" ] && return 0
 RAM_REVAMPED_RAM_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
 
 ram_revamped_format() {
@@ -21,26 +21,18 @@ ram_revamped_format() {
 }
 
 ram_revamped_resolve() {
-  env | RAM_REVAMPED_ROWS="${RAM_REVAMPED_SETTINGS}" RAM_REVAMPED_VALUES="$1" awk -v live="${RAM_REVAMPED_LIVE}" '
+  ram_revamped_resolve_rows="${RAM_REVAMPED_SETTINGS}" ram_revamped_resolve_values="$1" awk -v live="${RAM_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["RAM_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["RAM_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["ram_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["ram_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["RAM_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "RAM_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -49,17 +41,16 @@ ram_revamped_resolve() {
 }
 
 ram_revamped_setting_rows() {
-  ram_revamped_setting_rows_format=$(ram_revamped_format)
-  ram_revamped_setting_rows_live=$(tmux display-message -p "${ram_revamped_setting_rows_format}" 2>/dev/null) || ram_revamped_setting_rows_live=""
+  ram_revamped_setting_rows_format=$(ram_revamped_format) || return
+  ram_revamped_setting_rows_live=$(revamped_tmux_fields "${ram_revamped_setting_rows_format}") || return
   ram_revamped_resolve "${ram_revamped_setting_rows_live}"
 }
 
 ram_revamped_load() {
-  ram_revamped_load_values=$(ram_revamped_setting_rows)
+  ram_revamped_load_values=$(ram_revamped_setting_rows) || return
   while IFS='	' read -r ram_revamped_load_name ram_revamped_load_value; do
-    IFS= read -r "RAM_REVAMPED_S_${ram_revamped_load_name}" <<EOF
-${ram_revamped_load_value}
-EOF
+    revamped_tmux_decode "${ram_revamped_load_value}" || return
+    eval "RAM_REVAMPED_S_${ram_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${ram_revamped_load_values}
 EOF
@@ -89,7 +80,8 @@ ram_revamped_emit() {
     *\;) ram_revamped_emit_arg="${ram_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    RAM_REVAMPED_PLAN="${RAM_REVAMPED_PLAN}${ram_revamped_emit_arg:-${RAM_REVAMPED_EMPTY}}
+    revamped_tmux_word "${ram_revamped_emit_arg}"
+    RAM_REVAMPED_PLAN="${RAM_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${RAM_REVAMPED_EMPTY}}
 "
   done
   RAM_REVAMPED_PLAN="${RAM_REVAMPED_PLAN}
@@ -111,7 +103,8 @@ ram_revamped_send() {
     [ -z "${ram_revamped_send_sep}" ] || set -- "$@" "${ram_revamped_send_sep}"
     ram_revamped_send_sep=""
     [ "${ram_revamped_send_line}" != "${RAM_REVAMPED_EMPTY}" ] || ram_revamped_send_line=""
-    set -- "$@" "${ram_revamped_send_line}"
+    revamped_tmux_unword "${ram_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${RAM_REVAMPED_PLAN}
 PLAN
@@ -125,7 +118,8 @@ ram_revamped_send_each() {
   while IFS= read -r ram_revamped_send_each_line; do
     if [ -n "${ram_revamped_send_each_line}" ]; then
       [ "${ram_revamped_send_each_line}" != "${RAM_REVAMPED_EMPTY}" ] || ram_revamped_send_each_line=""
-      set -- "$@" "${ram_revamped_send_each_line}"
+      revamped_tmux_unword "${ram_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -143,22 +137,22 @@ ram_revamped_deliver() {
 }
 
 ram_revamped_lines() {
-  printf '%s' "${RAM_REVAMPED_PLAN}" | awk -v empty="${RAM_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${RAM_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${RAM_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 ram_revamped_json() {
-  printf '%s' "${RAM_REVAMPED_PLAN}" | awk -v empty="${RAM_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${RAM_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${RAM_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -171,7 +165,7 @@ ram_revamped_bindings() {
 }
 
 ram_revamped_setting_name() {
-  ram_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  ram_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${RAM_REVAMPED_NAMES} " in
   *" ${ram_revamped_setting_name_raw} "*) printf '%s\n' "${ram_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -195,7 +189,7 @@ ram_revamped_job_quote() {
 }
 
 ram_revamped_carried() {
-  ram_revamped_carried_set=$(env | sed -n 's/^RAM_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  ram_revamped_carried_set=$(env | sed -n 's/^RAM_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${ram_revamped_carried_set}" ] || return 0
   printf '%s\n' "${ram_revamped_carried_set}" | RAM_REVAMPED_WANTED="${RAM_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["RAM_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -218,13 +212,13 @@ ram_revamped_carried() {
 
 ram_revamped_tools() {
   ram_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/ram-revamped"
-  RAM_REVAMPED_TOOL=$(ram_revamped_literal "${ram_revamped_tools_path}")
-  RAM_REVAMPED_JOB=$(ram_revamped_job_quote "${ram_revamped_tools_path}")
-  ram_revamped_tools_rows=$(ram_revamped_carried)
+  RAM_REVAMPED_TOOL=$(ram_revamped_literal "${ram_revamped_tools_path}") || return
+  RAM_REVAMPED_JOB=$(ram_revamped_job_quote "${ram_revamped_tools_path}") || return
+  ram_revamped_tools_rows=$(ram_revamped_carried) || return
   while IFS='	' read -r ram_revamped_tools_flag ram_revamped_tools_value; do
     [ -n "${ram_revamped_tools_flag}" ] || continue
-    RAM_REVAMPED_TOOL="${RAM_REVAMPED_TOOL} --${ram_revamped_tools_flag} $(ram_revamped_literal "${ram_revamped_tools_value}")"
-    RAM_REVAMPED_JOB="${RAM_REVAMPED_JOB} --${ram_revamped_tools_flag} $(ram_revamped_job_quote "${ram_revamped_tools_value}")"
+    RAM_REVAMPED_TOOL="${RAM_REVAMPED_TOOL} --${ram_revamped_tools_flag} $(ram_revamped_literal "${ram_revamped_tools_value}")" || return
+    RAM_REVAMPED_JOB="${RAM_REVAMPED_JOB} --${ram_revamped_tools_flag} $(ram_revamped_job_quote "${ram_revamped_tools_value}")" || return
   done <<EOF
 ${ram_revamped_tools_rows}
 EOF
@@ -276,8 +270,8 @@ EOF
 }
 
 ram_revamped_log() {
-  # shellcheck source=SCRIPTDIR/log.sh
-  . "${REVAMPED_LIB}/log.sh"
+  # shellcheck source=SCRIPTDIR/../lib/log.sh
+  . "${REVAMPED_LIB}/log.sh" || return
   revamped_log_error ram "$1"
 }
 
@@ -406,7 +400,7 @@ ram_revamped_measure() {
   ram_revamped_measure_rows=$(printf '%s\n' "${RAM_REVAMPED_RAW}" | ram_revamped_figures "${RAM_REVAMPED_NUMBER}") || ram_revamped_measure_rows=""
   while IFS='	' read -r ram_revamped_measure_name ram_revamped_measure_value; do
     [ -n "${ram_revamped_measure_name}" ] || continue
-    IFS= read -r "RAM_REVAMPED_F_${ram_revamped_measure_name}" <<EOF
+    IFS= read -r "RAM_REVAMPED_F_${ram_revamped_measure_name}" <<EOF || return
 ${ram_revamped_measure_value}
 EOF
   done <<EOF
@@ -449,22 +443,22 @@ ram_revamped_sample() {
     ram_revamped_sample_top=1
     ram_revamped_raw_processes
   fi
-  ram_revamped_measure
-  ram_revamped_store percent "${RAM_REVAMPED_F_percent}"
-  ram_revamped_store available "${RAM_REVAMPED_F_available}"
-  ram_revamped_store swap "${RAM_REVAMPED_F_swap}"
-  ram_revamped_store breakdown "${RAM_REVAMPED_F_breakdown}"
-  ram_revamped_store absolute "${RAM_REVAMPED_F_absolute}"
-  ram_revamped_store commit "${RAM_REVAMPED_F_commit}"
-  ram_revamped_store reclaimable "${RAM_REVAMPED_F_reclaimable}"
-  ram_revamped_store history "${RAM_REVAMPED_F_history}"
-  ram_revamped_store percent_ts "${RAM_REVAMPED_NOW}"
+  ram_revamped_measure || return
+  ram_revamped_store percent "${RAM_REVAMPED_F_percent}" || return
+  ram_revamped_store available "${RAM_REVAMPED_F_available}" || return
+  ram_revamped_store swap "${RAM_REVAMPED_F_swap}" || return
+  ram_revamped_store breakdown "${RAM_REVAMPED_F_breakdown}" || return
+  ram_revamped_store absolute "${RAM_REVAMPED_F_absolute}" || return
+  ram_revamped_store commit "${RAM_REVAMPED_F_commit}" || return
+  ram_revamped_store reclaimable "${RAM_REVAMPED_F_reclaimable}" || return
+  ram_revamped_store history "${RAM_REVAMPED_F_history}" || return
+  ram_revamped_store percent_ts "${RAM_REVAMPED_NOW}" || return
   if [ "${ram_revamped_sample_pressure}" = 1 ]; then
-    ram_revamped_store pressure "${RAM_REVAMPED_F_pressure}"
-    ram_revamped_store pressure_ts "${RAM_REVAMPED_NOW}"
+    ram_revamped_store pressure "${RAM_REVAMPED_F_pressure}" || return
+    ram_revamped_store pressure_ts "${RAM_REVAMPED_NOW}" || return
   fi
   if [ "${ram_revamped_sample_top}" = 1 ]; then
-    ram_revamped_store top_process "${RAM_REVAMPED_F_top_process}"
+    ram_revamped_store top_process "${RAM_REVAMPED_F_top_process}" || return
     ram_revamped_store top_process_ts "${RAM_REVAMPED_NOW}"
   fi
 }
@@ -472,7 +466,7 @@ ram_revamped_sample() {
 ram_revamped_refresh() {
   RAM_REVAMPED_PLAN=""
   ram_revamped_now
-  ram_revamped_sample
+  ram_revamped_sample || return
   RAM_REVAMPED_STORED=1
   ram_revamped_send || RAM_REVAMPED_STORED=0
   [ -n "${RAM_REVAMPED_F_percent}" ] || ram_revamped_log "no memory figures were read"
@@ -527,8 +521,7 @@ ram_revamped_value_tiered() {
 ram_revamped_value_shaped() {
   RAM_REVAMPED_OUT=""
   [ -n "$2" ] || return 0
-  # shellcheck disable=SC2059
-  RAM_REVAMPED_OUT=$(printf "$1" "$2")
+  RAM_REVAMPED_OUT=$(revamped_publish_format "$1" "$2")
 }
 
 ram_revamped_value_swapping() {
@@ -542,26 +535,23 @@ ram_revamped_value_swapping() {
 ram_revamped_value_breakdown() {
   RAM_REVAMPED_OUT=""
   [ -n "${RAM_REVAMPED_S_breakdown}" ] || return 0
-  IFS=' ' read -r ram_revamped_value_breakdown_wired ram_revamped_value_breakdown_packed ram_revamped_value_breakdown_idle ram_revamped_value_breakdown_free <<EOF
+  IFS=' ' read -r ram_revamped_value_breakdown_wired ram_revamped_value_breakdown_packed ram_revamped_value_breakdown_idle ram_revamped_value_breakdown_free <<EOF || return
 ${RAM_REVAMPED_S_breakdown}
 EOF
-  # shellcheck disable=SC2059
-  RAM_REVAMPED_OUT=$(printf "${RAM_REVAMPED_S_breakdown_format}" "${ram_revamped_value_breakdown_wired}" "${ram_revamped_value_breakdown_packed}" "${ram_revamped_value_breakdown_idle}" "${ram_revamped_value_breakdown_free}")
+  RAM_REVAMPED_OUT=$(revamped_publish_format "${RAM_REVAMPED_S_breakdown_format}" "${ram_revamped_value_breakdown_wired}" "${ram_revamped_value_breakdown_packed}" "${ram_revamped_value_breakdown_idle}" "${ram_revamped_value_breakdown_free}")
 }
 
 ram_revamped_value_absolute() {
   RAM_REVAMPED_OUT=""
   [ -n "${RAM_REVAMPED_S_absolute}" ] || return 0
-  # shellcheck disable=SC2059
-  RAM_REVAMPED_OUT=$(printf "${RAM_REVAMPED_S_absolute_format}" "${RAM_REVAMPED_S_absolute%% *}" "${RAM_REVAMPED_S_absolute#* }")
+  RAM_REVAMPED_OUT=$(revamped_publish_format "${RAM_REVAMPED_S_absolute_format}" "${RAM_REVAMPED_S_absolute%% *}" "${RAM_REVAMPED_S_absolute#* }")
 }
 
 ram_revamped_value_top() {
   RAM_REVAMPED_OUT=""
   [ -n "${RAM_REVAMPED_S_top_process}" ] || return 0
   ram_revamped_doubled "${RAM_REVAMPED_S_top_process#* }"
-  # shellcheck disable=SC2059
-  RAM_REVAMPED_OUT=$(printf "${RAM_REVAMPED_S_top_process_format}" "${RAM_REVAMPED_DOUBLED}" "${RAM_REVAMPED_S_top_process%% *}")
+  RAM_REVAMPED_OUT=$(revamped_publish_format "${RAM_REVAMPED_S_top_process_format}" "${RAM_REVAMPED_DOUBLED}" "${RAM_REVAMPED_S_top_process%% *}")
 }
 
 ram_revamped_value_graph() {
@@ -664,13 +654,17 @@ ram_revamped_pad() {
 }
 
 ram_revamped_label() {
+  if [ "${RAM_REVAMPED_LABEL}" = off ]; then
+    RAM_REVAMPED_LABEL=""
+    return 0
+  fi
   [ -z "${RAM_REVAMPED_LABEL}" ] || return 0
   [ "${RAM_REVAMPED_S_icons}" = nerd ] || return 0
   RAM_REVAMPED_LABEL=$(printf '%b' "${RAM_REVAMPED_GLYPH}")
 }
 
 ram_revamped_output() {
-  ram_revamped_value "$1"
+  ram_revamped_value "$1" || return
   [ -n "${RAM_REVAMPED_OUT}" ] || return 0
   case " ${RAM_REVAMPED_LABELLED} " in
   *" $1 "*) ram_revamped_own "$1" ;;
@@ -682,12 +676,12 @@ ram_revamped_output() {
 }
 
 ram_revamped_show() {
-  ram_revamped_output "$1"
+  ram_revamped_output "$1" || return
   [ -z "${RAM_REVAMPED_OUT}" ] || printf '%s\n' "${RAM_REVAMPED_OUT}"
 }
 
 ram_revamped_status() {
-  ram_revamped_load
+  ram_revamped_load || return
   ram_revamped_now
   ram_revamped_limit
   RAM_REVAMPED_WANT="${RAM_REVAMPED_S_published} $1"
@@ -737,8 +731,8 @@ ram_revamped_monitor() {
 }
 
 ram_revamped_popup() {
-  ram_revamped_load
-  ram_revamped_version
+  ram_revamped_load || return
+  ram_revamped_version || return
   ram_revamped_monitor
   if ram_revamped_version_ge "${RAM_REVAMPED_TMUX}" "${RAM_REVAMPED_POPUP_SINCE}"; then
     tmux display-popup -E -w "${RAM_REVAMPED_S_popup_width}" -h "${RAM_REVAMPED_S_popup_height}" "${RAM_REVAMPED_MONITOR}" 2>/dev/null || :
@@ -797,35 +791,35 @@ ram_revamped_plan_status() {
     ram_revamped_plan_status_now=$(tmux show-option -gqv "${ram_revamped_plan_status_option}" 2>/dev/null) || ram_revamped_plan_status_now=""
     ram_revamped_plan_status_all="${ram_revamped_plan_status_all} ${ram_revamped_plan_status_now}"
     case "${ram_revamped_plan_status_now}" in
-    *"#{ram_"*"}"*) ram_revamped_plan_status_new=$(ram_revamped_replaced "${ram_revamped_plan_status_now}") ;;
+    *"#{ram_"*"}"*) ram_revamped_plan_status_new=$(ram_revamped_replaced "${ram_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${ram_revamped_plan_status_new}" != "${ram_revamped_plan_status_now}" ] || continue
     ram_revamped_emit set-option -gq "${ram_revamped_plan_status_option}" "${ram_revamped_plan_status_new}"
   done
-  ram_revamped_plan_status_used=$(ram_revamped_used "${ram_revamped_plan_status_all}")
+  ram_revamped_plan_status_used=$(ram_revamped_used "${ram_revamped_plan_status_all}") || return
   [ "${ram_revamped_plan_status_used}" = "${RAM_REVAMPED_S_published}" ] || ram_revamped_emit set-option -gq @ram_revamped_published "${ram_revamped_plan_status_used}"
   RAM_REVAMPED_S_published="${ram_revamped_plan_status_used}"
 }
 
 ram_revamped_plan() {
-  ram_revamped_load
-  ram_revamped_version
+  ram_revamped_load || return
+  ram_revamped_version || return
   RAM_REVAMPED_NOTES=0
   ! ram_revamped_version_ge "${RAM_REVAMPED_TMUX}" "${RAM_REVAMPED_NOTES_SINCE}" || RAM_REVAMPED_NOTES=1
-  ram_revamped_tools
-  RAM_REVAMPED_KEYS=$(ram_revamped_held)
+  ram_revamped_tools || return
+  RAM_REVAMPED_KEYS=$(ram_revamped_held) || return
   RAM_REVAMPED_PLAN="" RAM_REVAMPED_SKIPPED=""
   ram_revamped_plan_keys
   ram_revamped_plan_status
 }
 
 ram_revamped_apply() {
-  ram_revamped_plan
+  ram_revamped_plan || return
   ram_revamped_apply_status=0
   ram_revamped_deliver || ram_revamped_apply_status=1
   if [ "${RAM_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/ram-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/ram-revamped" || return
   else
     tmux set-option -gqu @ram_revamped_ticker_pid 2>/dev/null || :
   fi

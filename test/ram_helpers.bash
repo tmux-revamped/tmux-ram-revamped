@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -100,14 +99,14 @@ swapping() {
 
 proc_file() {
   printf '%s\n' "$2" >"${FAKE}/proc.$1"
-  quiet cat 'case "$1" in
+  quiet cat "case \"\$1\" in
 /proc/meminfo) name=meminfo ;;
 /proc/pressure/memory) name=pressure ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
+*) exec \"${BATS_TEST_TMPDIR}/farm/cat\" \"\$@\" ;;
 esac
-printf "cat %s\n" "$1" >>"'"${FAKE}"'/asked"
-[ -f "'"${FAKE}"'/proc.${name}" ] || exit 1
-exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.${name}"'
+printf \"cat %s\\n\" \"\$1\" >>\"${FAKE}"'/asked"
+[ -f "'"${FAKE}/proc.\${name}\" ] || exit 1
+exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}/proc.\${name}\""
 }
 
 meminfo() {
@@ -232,7 +231,6 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
   run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/ram-revamped" "$@"
 }
 
@@ -246,9 +244,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

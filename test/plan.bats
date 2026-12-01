@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/ram_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/ram_helpers.bash"
@@ -9,8 +8,8 @@ logged() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@ram_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@ram_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@ram_revamped_ticker_pid	\" \"${FAKE}/vars\" || :)
+printf \"%s\\n@ram_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -66,7 +65,7 @@ settled() {
 @test "plan - the default key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-r     display-message mine\n' >"${FAKE}/keys"
-  planned 'ram_revamped_plan; printf "[%s]\n" "${RAM_REVAMPED_SKIPPED}"; '
+  planned "ram_revamped_plan; printf \"[%s]\\n\" \"\${RAM_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-r]" ]]
   printf 'bind-key -r -T prefix M-r     run-shell "/old/bin/ram-revamped popup"\n' >"${FAKE}/keys"
 

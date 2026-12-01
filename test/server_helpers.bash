@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -58,18 +57,18 @@ stand_in() {
 }
 
 memory() {
-  stand_in vm_stat 'if [ "${1:-}" = 1 ]; then
+  stand_in vm_stat "if [ \"\${1:-}\" = 1 ]; then
   while :; do
-    printf "monitor: following\n"
+    printf \"monitor: following\\n\"
     sleep 1
   done
 fi
-printf "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                               100000.\nPages active:                             300000.\nPages inactive:                           100000.\nPages speculative:                             0.\nPages wired down:                         100000.\nPages purgeable:                           20000.\nFile-backed pages:                         60000.\nPages occupied by compressor:              50000.\n"'
+printf \"Mach Virtual Memory Statistics: (page size of 16384 bytes)\\nPages free:                               100000.\\nPages active:                             300000.\\nPages inactive:                           100000.\\nPages speculative:                             0.\\nPages wired down:                         100000.\\nPages purgeable:                           20000.\\nFile-backed pages:                         60000.\\nPages occupied by compressor:              50000.\\n\""
   stand_in sysctl 'printf "vm.swapusage: total = 2048.00M  used = 512.00M  free = 1536.00M  (encrypted)\n"'
-  stand_in cat 'case "${1:-}" in
-/proc/meminfo) printf "MemTotal:       1000000 kB\nMemFree:         100000 kB\nMemAvailable:    310000 kB\nBuffers:          50000 kB\nCached:          150000 kB\nSwapTotal:       2048000 kB\nSwapFree:        1536000 kB\nSReclaimable:     10000 kB\nCommitLimit:    1000000 kB\nCommitted_AS:    630000 kB\n" ;;
-/proc/pressure/memory) printf "some avg10=23.00 avg60=1.10 avg300=0.50 total=12345\n" ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
+  stand_in cat "case \"\${1:-}\" in
+/proc/meminfo) printf \"MemTotal:       1000000 kB\\nMemFree:         100000 kB\\nMemAvailable:    310000 kB\\nBuffers:          50000 kB\\nCached:          150000 kB\\nSwapTotal:       2048000 kB\\nSwapFree:        1536000 kB\\nSReclaimable:     10000 kB\\nCommitLimit:    1000000 kB\\nCommitted_AS:    630000 kB\\n\" ;;
+/proc/pressure/memory) printf \"some avg10=23.00 avg60=1.10 avg300=0.50 total=12345\\n\" ;;
+*) exec \"${BATS_TEST_TMPDIR:?}"'/farm/cat" "$@" ;;
 esac'
   stand_in ps 'printf "  1024 /sbin/launchd\n204800 My #S app\n  2048 tmux\n"'
   stand_in free 'while :; do

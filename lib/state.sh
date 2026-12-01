@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${RAM_REVAMPED_STATE_LOADED:-}" ] && return 0
 RAM_REVAMPED_STATE_LOADED=1
