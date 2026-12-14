@@ -189,7 +189,8 @@ ram_revamped_job_quote() {
 }
 
 ram_revamped_carried() {
-  ram_revamped_carried_set=$(env | sed -n 's/^RAM_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  ram_revamped_carried_env=$(env) || ram_revamped_carried_env=""
+  ram_revamped_carried_set=$(printf '%s\n' "${ram_revamped_carried_env}" | sed -n 's/^RAM_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${ram_revamped_carried_set}" ] || return 0
   printf '%s\n' "${ram_revamped_carried_set}" | RAM_REVAMPED_WANTED="${RAM_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["RAM_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -225,7 +226,8 @@ EOF
 }
 
 ram_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  ram_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || ram_revamped_held_keys=""
+  printf '%s' "${ram_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
