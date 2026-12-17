@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-ram-revamped</h1>
 
-# tmux-ram-revamped
+<div align="center">
 
 <strong>RAM, swap and memory pressure in the tmux status bar, sampled in the background so the render never waits.</strong>
 
@@ -40,7 +40,7 @@ RAM 88% used, 12% available, swap 75%
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | btop, htop | optional | the monitor the popup opens; without them it follows `vm_stat 1` on macOS and `free -h -s 1` on Linux |
 | gum | optional | the menu, tables and colours of `ram-revamped`; without it every command prints plain text |
@@ -48,7 +48,7 @@ RAM 88% used, 12% available, swap 75%
 It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure comes from something the OS ships:
 
 | Figure | macOS | Linux |
-|:-----|:------|:------|
+| :----- | :------ | :------ |
 | Used, available, breakdown, sizes | `vm_stat` | `/proc/meminfo` |
 | Swap | `sysctl vm.swapusage` | `/proc/meminfo` |
 | Pressure | wired and compressed pages of `vm_stat` | `/proc/pressure/memory` |
@@ -91,7 +91,7 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 The plugin shows how much memory is in use, with the memory available, the swap, the pressure, a breakdown, the largest process and a graph of the recent samples. The status line prints a value tmux already holds, and a background sample refreshes it.
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{ram_percentage}` | Used memory, for example `61%` |
 | `#{ram_icon}` | Tier icon for the used memory |
 | `#{ram_fg_color}` | Foreground style for the used-memory tier |
@@ -128,7 +128,7 @@ The same example is in [examples/status-right.tmux.conf](examples/status-right.t
 `@ram_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@ram_revamped_icons` set to `nerd` labels every metric below with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays; set a label to `off` to show neither a label nor the glyph. The default, `ascii`, adds no labels.
 
 | Metric | `nerd` glyph |
-|:-------|:-------------|
+| :------- | :------------- |
 | `percentage` | U+F029A |
 | `available` | U+F035B |
 | `swap` | U+F0FB4 |
@@ -157,7 +157,7 @@ set -g @ram_revamped_fixed_width 'on'
 The tier styles are empty by default, so `#{ram_fg_color}`, `#{ram_bg_color}` and `#{ram_pressure_fg_color}` print nothing until you set them. These palettes map low use to green, medium to yellow and high to red:
 
 | Theme | Low | Medium | High |
-|:------|:----|:-------|:-----|
+| :------ | :---- | :------- | :----- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -168,7 +168,7 @@ The tier styles are empty by default, so `#{ram_fg_color}`, `#{ram_bg_color}` an
 Each value goes in a style, such as `set -g @ram_revamped_low_fg_color '#[fg=#a6e3a1]'`.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `ram-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `ram-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `ram-revamped status NAME` | Prints one placeholder, such as `percentage`, `swap` or `graph`; the status line runs it |
@@ -188,7 +188,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Sampling
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@ram_revamped_interval` | `5` | Seconds a sample stays fresh |
 | `@ram_revamped_detail_interval` | `60` | Seconds the pressure and the top process stay fresh |
 | `@ram_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls; any other value means `jobs` |
@@ -198,7 +198,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Tiers and warnings
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@ram_revamped_medium_thresh` | `50` | Percent at which the tier becomes medium |
 | `@ram_revamped_high_thresh` | `85` | Percent at which the tier becomes high |
 | `@ram_revamped_low_icon` | `▰▱▱` | Icon for the low tier |
@@ -221,7 +221,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Formats and labels
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@ram_revamped_percentage_format` | `%s%%` | printf format for used memory |
 | `@ram_revamped_available_format` | `%s%%` | printf format for available memory |
 | `@ram_revamped_swap_format` | `%s%%` | printf format for swap |
@@ -239,7 +239,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Popup
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@ram_revamped_popup_key` | `M-r` | Prefix key that opens the detail popup. `off` binds nothing |
 | `@ram_revamped_popup_width` | `80%` | Popup width |
 | `@ram_revamped_popup_height` | `60%` | Popup height |
@@ -249,7 +249,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@ram_revamped_published` | The metrics the status line uses, recorded at load so options mode writes only those |
 | `@ram_revamped_history` | The recent used-memory samples behind `#{ram_graph}` and `#{ram_trend}` |
 | `@ram_revamped_out_<metric>` | The rendered value of each metric in options mode |
@@ -259,7 +259,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-r` | Opens a memory monitor in a popup: btop, else htop, else the system's own figures | Bound |
 
 `@ram_revamped_popup_key` names another key, and `off` binds none. The default key is left alone when something else already holds it, and `ram-revamped doctor` says so.
@@ -352,19 +352,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for `vm_stat
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -391,7 +391,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

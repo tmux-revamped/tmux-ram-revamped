@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-ram-revamped</h1>
 
-# tmux-ram-revamped
+<div align="center">
 
 <strong>RAM、スワップ、メモリプレッシャーをtmuxのステータスバーに表示します。計測はバックグラウンドで行うため描画を待たせません。</strong>
 
@@ -40,7 +40,7 @@ RAM 88% used, 12% available, swap 75%
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | btop, htop | 任意 | ポップアップが開くモニター。なければ macOS では `vm_stat 1`、Linux では `free -h -s 1` を表示します |
 | gum | 任意 | `ram-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -48,7 +48,7 @@ RAM 88% used, 12% available, swap 75%
 Linux と macOS で、BSD、GNU、uutils、BusyBox のいずれのツールでも動作します。各値は OS に付属するものから取得します。
 
 | 値 | macOS | Linux |
-|:-----|:------|:------|
+| :----- | :------ | :------ |
 | 使用中、利用可能、内訳、サイズ | `vm_stat` | `/proc/meminfo` |
 | スワップ | `sysctl vm.swapusage` | `/proc/meminfo` |
 | プレッシャー | `vm_stat` の wired と圧縮のページ | `/proc/pressure/memory` |
@@ -91,7 +91,7 @@ run-shell ~/.tmux/plugins/tmux-ram-revamped/ram-revamped.tmux
 このプラグインは、使用中のメモリを、利用可能なメモリ、スワップ、プレッシャー、内訳、最大のプロセス、最近の計測値のグラフとともに表示します。ステータスラインは tmux がすでに持っている値を表示し、バックグラウンドの計測がそれを更新します。
 
 | プレースホルダー | 出力 |
-|:-----------------|:-----|
+| :----------------- | :----- |
 | `#{ram_percentage}` | 使用中のメモリで、たとえば`61%`です |
 | `#{ram_icon}` | 使用中のメモリの段階を示すアイコンです |
 | `#{ram_fg_color}` | 使用中のメモリの段階に応じた前景のスタイルです |
@@ -128,7 +128,7 @@ set -g status-right '#{ram_fg_color}#{ram_icon} #{ram_percentage}#[default] '
 `@ram_revamped_<metric>_label` は、値が空でないときだけ、1 つの指標の前にアイコンや語を表示します。`@ram_revamped_icons` を `nerd` にすると、下の各指標に Nerd Font の記号のラベルが付きます。指標ごとのラベルはこのセットより優先され、空にしたラベルは既定値を意味するので記号は残ります。ラベルも記号も出さないには、ラベルを `off` にします。既定の `ascii` はラベルを付けません。
 
 | 指標 | `nerd` のグリフ |
-|:-----|:----------------|
+| :----- | :---------------- |
 | `percentage` | U+F029A |
 | `available` | U+F035B |
 | `swap` | U+F0FB4 |
@@ -157,7 +157,7 @@ set -g @ram_revamped_fixed_width 'on'
 段階のスタイルは既定では空なので、設定するまで `#{ram_fg_color}`、`#{ram_bg_color}`、`#{ram_pressure_fg_color}` は何も出力しません。以下の配色は、使用量の少ない段階を緑、中程度を黄、多い段階を赤に対応させています。
 
 | テーマ | 少 | 中 | 多 |
-|:-------|:---|:---|:---|
+| :------- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -168,7 +168,7 @@ set -g @ram_revamped_fixed_width 'on'
 各値は `set -g @ram_revamped_low_fg_color '#[fg=#a6e3a1]'` のようにスタイルとして指定します。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `ram-revamped apply` | ポップアップのキーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `ram-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `ram-revamped status NAME` | プレースホルダーを 1 つ出力します。`percentage`、`swap`、`graph` などで、ステータスラインが実行します |
@@ -188,7 +188,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 計測
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@ram_revamped_interval` | `5` | 計測値が新しいとみなされる秒数です |
 | `@ram_revamped_detail_interval` | `60` | プレッシャーと最大のプロセスが新しいとみなされる秒数です |
 | `@ram_revamped_render` | `jobs` | `options` にすると `#()` の呼び出しの代わりに公開済みのオプションを読みます。それ以外の値は `jobs` として扱います |
@@ -198,7 +198,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 段階と警告
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@ram_revamped_medium_thresh` | `50` | 段階がmediumになるパーセントです |
 | `@ram_revamped_high_thresh` | `85` | 段階がhighになるパーセントです |
 | `@ram_revamped_low_icon` | `▰▱▱` | low段階のアイコンです |
@@ -221,7 +221,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 書式とラベル
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@ram_revamped_percentage_format` | `%s%%` | 使用中のメモリのprintf書式です |
 | `@ram_revamped_available_format` | `%s%%` | 利用可能なメモリのprintf書式です |
 | `@ram_revamped_swap_format` | `%s%%` | スワップのprintf書式です |
@@ -239,7 +239,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### ポップアップ
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@ram_revamped_popup_key` | `M-r` | 詳細のポップアップを開くプレフィックスキーです。`off`で何も割り当てません |
 | `@ram_revamped_popup_width` | `80%` | ポップアップの幅です |
 | `@ram_revamped_popup_height` | `60%` | ポップアップの高さです |
@@ -249,7 +249,7 @@ set -g @ram_revamped_fixed_width 'on'
 以下のオプションはプラグイン自身が書き込みます。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-----------|:-------------|
+| :----------- | :------------- |
 | `@ram_revamped_published` | ステータス行が使う指標で、オプションモードがそれだけを書き込むよう読み込み時に記録します |
 | `@ram_revamped_history` | `#{ram_graph}`と`#{ram_trend}`のもとになる、最近の使用中メモリの計測値です |
 | `@ram_revamped_out_<metric>` | オプションモードでの各指標の描画済みの値です |
@@ -259,7 +259,7 @@ set -g @ram_revamped_fixed_width 'on'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-r` | メモリのモニターをポップアップで開きます。btop、なければ htop、どちらもなければシステム付属の表示です | 割り当て済み |
 
 `@ram_revamped_popup_key` で別のキーを指定でき、`off` にすると割り当てません。既定のキーがすでに他で使われている場合は触れず、`ram-revamped doctor` がそれを表示します。
@@ -352,19 +352,19 @@ tmux がプラグインを読み込むと、[`ram-revamped.tmux`](ram-revamped.t
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -391,7 +391,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

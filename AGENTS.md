@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-ram-revamped. What it is and 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`ram-revamped.tmux`](ram-revamped.tmux) | The entry point TPM runs: it runs `bin/ram-revamped apply` |
 | [`bin/ram-revamped`](bin/ram-revamped) | The command: `apply`, `list`, `status`, `refresh`, `card`, `popup`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `popup` and `daemon` run without loading the interface modules |
 | [`lib/ram.sh`](lib/ram.sh) | Reading the settings and the stored sample, the readers for both systems, the figures, the placeholders with their labels and widths, the publisher's tick, the popup and the binding |

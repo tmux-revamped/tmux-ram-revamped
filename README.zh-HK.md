@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-ram-revamped</h1>
 
-# tmux-ram-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示記憶體、交換空間及記憶體壓力，在背景取樣，繪製從不等待。</strong>
 
@@ -40,7 +40,7 @@ RAM 88% used, 12% available, swap 75%
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更新 | 家族的最低版本，彈出視窗亦需要它 |
 | btop, htop | 可選 | 彈出視窗開啟的監察工具；沒有時在 macOS 上顯示 `vm_stat 1`，在 Linux 上顯示 `free -h -s 1` |
 | gum | 可選 | `ram-revamped` 的選單、表格和顏色；沒有它時所有指令輸出純文字 |
@@ -48,7 +48,7 @@ RAM 88% used, 12% available, swap 75%
 它在 Linux 和 macOS 上執行，BSD、GNU、uutils 或 BusyBox 工具均可。每個數值都來自系統內置的來源：
 
 | 數值 | macOS | Linux |
-|:-----|:------|:------|
+| :----- | :------ | :------ |
 | 已用、可用、組成、大小 | `vm_stat` | `/proc/meminfo` |
 | 交換空間 | `sysctl vm.swapusage` | `/proc/meminfo` |
 | 記憶體壓力 | `vm_stat` 的 wired 和壓縮頁面 | `/proc/pressure/memory` |
@@ -91,7 +91,7 @@ run-shell ~/.tmux/plugins/tmux-ram-revamped/ram-revamped.tmux
 本插件顯示已用記憶體，以及可用記憶體、交換空間、記憶體壓力、記憶體組成、最大進程和最近取樣的圖表。狀態列顯示 tmux 已經儲存的值，背景取樣負責更新它。
 
 | 佔位符 | 輸出 |
-|:-------|:-----|
+| :------- | :----- |
 | `#{ram_percentage}` | 已用記憶體，例如 `61%` |
 | `#{ram_icon}` | 已用記憶體所屬級別的圖示 |
 | `#{ram_fg_color}` | 已用記憶體級別的前景樣式 |
@@ -128,7 +128,7 @@ set -g status-right '#{ram_fg_color}#{ram_icon} #{ram_percentage}#[default] '
 `@ram_revamped_<metric>_label` 在某個指標之前顯示圖示或文字，只在該值非空時顯示。把 `@ram_revamped_icons` 設為 `nerd` 會為下面每個指標加上 Nerd Font 符號標籤。指標自己的標籤優先於這一套符號，設為空的標籤代表預設值，所以符號保留。把標籤設為 `off`，就既不顯示標籤也不顯示符號。預設的 `ascii` 不加標籤。
 
 | 指標 | `nerd` 圖示 |
-|:-----|:------------|
+| :----- | :------------ |
 | `percentage` | U+F029A |
 | `available` | U+F035B |
 | `swap` | U+F0FB4 |
@@ -157,7 +157,7 @@ set -g @ram_revamped_fixed_width 'on'
 級別樣式預設為空，所以在設定之前 `#{ram_fg_color}`、`#{ram_bg_color}` 和 `#{ram_pressure_fg_color}` 不輸出任何內容。下面的配色把低用量對應綠色，中等對應黃色，高用量對應紅色：
 
 | 主題 | 低 | 中 | 高 |
-|:-----|:---|:---|:---|
+| :----- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -168,7 +168,7 @@ set -g @ram_revamped_fixed_width 'on'
 每個值都寫成樣式，例如 `set -g @ram_revamped_low_fg_color '#[fg=#a6e3a1]'`。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `ram-revamped apply` | 綁定彈出視窗按鍵並立即替換佔位符；tmux 載入插件時入口腳本會執行它 |
 | `ram-revamped list` | 顯示 `apply` 將傳送的每條指令，不作任何更改；`--json` 輸出一個物件 |
 | `ram-revamped status NAME` | 輸出一個佔位符，例如 `percentage`、`swap` 或 `graph`；狀態列會執行它 |
@@ -188,7 +188,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 取樣
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@ram_revamped_interval` | `5` | 取樣值保持有效的秒數 |
 | `@ram_revamped_detail_interval` | `60` | 記憶體壓力和最大進程保持有效的秒數 |
 | `@ram_revamped_render` | `jobs` | `options` 讀取已發佈的選項，而不是執行 `#()` 呼叫；其他任何值都視為 `jobs` |
@@ -198,7 +198,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 級別和警告
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@ram_revamped_medium_thresh` | `50` | 級別變為 medium 的百分比 |
 | `@ram_revamped_high_thresh` | `85` | 級別變為 high 的百分比 |
 | `@ram_revamped_low_icon` | `▰▱▱` | low 級別的圖示 |
@@ -221,7 +221,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 格式和標籤
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@ram_revamped_percentage_format` | `%s%%` | 已用記憶體的 printf 格式 |
 | `@ram_revamped_available_format` | `%s%%` | 可用記憶體的 printf 格式 |
 | `@ram_revamped_swap_format` | `%s%%` | 交換空間的 printf 格式 |
@@ -239,7 +239,7 @@ set -g @ram_revamped_fixed_width 'on'
 ### 彈出視窗
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@ram_revamped_popup_key` | `M-r` | 開啟詳細資料彈出視窗的前綴鍵。`off` 不綁定任何鍵 |
 | `@ram_revamped_popup_width` | `80%` | 彈出視窗闊度 |
 | `@ram_revamped_popup_height` | `60%` | 彈出視窗高度 |
@@ -249,7 +249,7 @@ set -g @ram_revamped_fixed_width 'on'
 以下選項由插件自行寫入，請勿設定。
 
 | 選項 | 存放內容 |
-|:-----|:---------|
+| :----- | :--------- |
 | `@ram_revamped_published` | 狀態列用到的指標，在載入時記錄，令選項模式只寫入這些指標 |
 | `@ram_revamped_history` | `#{ram_graph}` 及 `#{ram_trend}` 所用的最近已用記憶體取樣 |
 | `@ram_revamped_out_<metric>` | 選項模式下每個指標繪製後的值 |
@@ -259,7 +259,7 @@ set -g @ram_revamped_fixed_width 'on'
 ## 按鍵綁定
 
 | 按鍵 | 動作 | 預設 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-r` | 在彈出視窗中開啟記憶體監察工具：btop，沒有則 htop，再沒有則顯示系統內置的數值 | 已綁定 |
 
 `@ram_revamped_popup_key` 可以指定其他按鍵，設為 `off` 則不綁定。預設按鍵已被佔用時不會改動它，`ram-revamped doctor` 會說明這一點。
@@ -352,19 +352,19 @@ tmux 載入插件時，[`ram-revamped.tmux`](ram-revamped.tmux) 執行一次。�
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -391,7 +391,7 @@ tmux 載入插件時，[`ram-revamped.tmux`](ram-revamped.tmux) 執行一次。�
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |
