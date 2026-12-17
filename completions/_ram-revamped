@@ -24,6 +24,8 @@ _ram_revamped() {
     '--interval[seconds a sample stays fresh]:value:' \
     '--detail-interval[seconds the pressure and the top process stay fresh]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--history-size[samples kept for the graph and the trend]:value:' \
     '--medium-thresh[percent that starts the medium tier]:value:' \
     '--high-thresh[percent that starts the high tier]:value:' \

@@ -29,6 +29,8 @@ sampling:
   --detail-interval SECONDS   how long the pressure and the top process
                               stay fresh
   --render MODE               jobs or options
+  --medium NAMES              placeholders a medium-width client shows
+  --compact NAMES             placeholders a narrow client shows
   --history-size COUNT        samples kept for the graph and the trend
 
 tiers:
@@ -86,6 +88,18 @@ tmux options:
   @ram_revamped_detail_interval     seconds the pressure and the top
                                     process stay fresh (default 60)
   @ram_revamped_render              jobs or options (default jobs)
+  @ram_revamped_medium              placeholders a client between the two
+                                    breakpoints shows (default percentage
+                                    icon fg_color bg_color swap_icon
+                                    swap_color pressure_fg_color available
+                                    swap pressure)
+  @ram_revamped_compact             placeholders a client below the lower
+                                    breakpoint shows (default percentage
+                                    icon fg_color bg_color swap_icon
+                                    swap_color pressure_fg_color)
+  @revamped_breakpoints             the two widths in columns that pick
+                                    the full, medium and compact forms,
+                                    shared by the family (default 120 200)
   @ram_revamped_history_size        samples kept (default 30)
   @ram_revamped_medium_thresh       percent that starts the medium tier
                                     (default 50)
@@ -140,7 +154,11 @@ notes:
   it is older than the interval. The pressure and the top process are read
   only for a placeholder the status line uses. With --render options each
   placeholder reads a tmux option that a background process fills on
-  every tick, so a status refresh starts no process.
+  every tick, so a status refresh starts no process. A client narrower
+  than the higher breakpoint shows only the placeholders --medium names,
+  and one narrower than the lower breakpoint only those --compact names;
+  all keeps every one, off none, and @revamped_breakpoints off shows every
+  placeholder at any width.
 
 examples:
   ram-revamped status percentage

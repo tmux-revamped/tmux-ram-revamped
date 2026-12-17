@@ -81,6 +81,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{ram_fg_color}#{ram_icon} #{ram_percentage}#[default] #{ram_swap} #{ram_swap_icon}'
   var status-left '#{ram_text} #S'
 
@@ -99,6 +100,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{ram_bg_color}#{ram_available}#{ram_swap_color}#{ram_pressure}#{ram_pressure_fg_color}#{ram_breakdown}#{ram_absolute}#{ram_commit}#{ram_reclaimable}#{ram_top_process}#{ram_graph}#{ram_trend}'
 
   # Act
@@ -127,6 +129,7 @@ settled() {
   # Arrange
   option popup_key off
   option render options
+  var @revamped_breakpoints off
   var status-right '#{ram_fg_color}#{ram_percentage} | #{ram_swap}'
 
   # Act
@@ -135,6 +138,37 @@ settled() {
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@ram_revamped_out_fg_color}#{E:@ram_revamped_out_percentage} | #{E:@ram_revamped_out_swap}" ]]
   [[ "${lines[1]}" == "set-option -gq @ram_revamped_published percentage fg_color swap" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  var status-right '#{ram_percentage} #{ram_available} #{ram_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status percentage) #{?#{e|>=:#{client_width},200},#(${tool} status available),#{?#{e|>=:#{client_width},120},#(${tool} status available),}} #{?#{e|>=:#{client_width},200},#(${tool} status graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @ram_revamped_published percentage available graph" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option popup_key off
+  option render options
+  option medium all
+  option compact graph
+  var @revamped_breakpoints '80 100'
+  var status-right '#{ram_percentage}#{ram_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@ram_revamped_out_percentage},#{?#{e|>=:#{client_width},80},#{E:@ram_revamped_out_percentage},}}#{E:@ram_revamped_out_graph}" ]]
 }
 
 @test "plan - a render mode the plugin does not know means jobs" {

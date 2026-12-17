@@ -32,6 +32,7 @@ Guidance for anyone, human or agent, changing tmux-ram-revamped. What it is and 
 
 - `apply` reads every setting and the stored sample with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path and every carried value quoted for a shell and every `#` and `%` doubled, since tmux reads the status line as a format and as a time format. In `options` mode it becomes `#{E:@ram_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A render mode other than `options` means `jobs`. A string already rewritten is not written again, and the names it uses stay in `@ram_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@ram_revamped_medium` or `@ram_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. The defaults keep the memory percentage, its icon, every colour and the swap icon at every width, and the available, swap and pressure figures at the medium one.
 - `status` makes one tmux read and one `date` call, and prints the stored sample at once. Only when the sample is older than `@ram_revamped_interval`, and no sample is under way, does it start one in the background through the shared cache module.
 - A sample reads the memory once, turns it into every figure with one `awk`, and writes everything in one tmux call. The pressure and the top process are read only for a placeholder in `@ram_revamped_published`, or the one `status` was asked for, and only when older than `@ram_revamped_detail_interval`; `card` reads them all.
 - The daemon is the shared ticker: it claims `@ram_revamped_ticker_pid`, samples and publishes every name in `@ram_revamped_published` in one tmux call per tick, sleeps for the interval, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
@@ -60,7 +61,8 @@ Guidance for anyone, human or agent, changing tmux-ram-revamped. What it is and 
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-19:
+As of 2026-12-17:
 
 - `#{ram_commit}` works on Linux only: macOS keeps no commit limit to read, and `doctor` says so.
 - No `@ram_revamped_notify` for the out-of-memory warning yet.
+- No screen records the medium and compact forms a narrower client draws yet.

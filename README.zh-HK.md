@@ -152,6 +152,15 @@ set -g @ram_revamped_render 'options'
 set -g @ram_revamped_fixed_width 'on'
 ```
 
+### 狀態列寬度
+
+較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@ram_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@ram_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @ram_revamped_compact 'percentage fg_color'
+```
+
 ### 級別顏色
 
 級別樣式預設為空，所以在設定之前 `#{ram_fg_color}`、`#{ram_bg_color}` 和 `#{ram_pressure_fg_color}` 不輸出任何內容。下面的配色把低用量對應綠色，中等對應黃色，高用量對應紅色：
@@ -192,6 +201,9 @@ set -g @ram_revamped_fixed_width 'on'
 | `@ram_revamped_interval` | `5` | 取樣值保持有效的秒數 |
 | `@ram_revamped_detail_interval` | `60` | 記憶體壓力和最大進程保持有效的秒數 |
 | `@ram_revamped_render` | `jobs` | `options` 讀取已發佈的選項，而不是執行 `#()` 呼叫；其他任何值都視為 `jobs` |
+| `@ram_revamped_medium` | `percentage icon fg_color bg_color swap_icon swap_color pressure_fg_color available swap pressure` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@ram_revamped_compact` | `percentage icon fg_color bg_color swap_icon swap_color pressure_fg_color` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（欄數），整個系列共用；`off` 保持完整形式 |
 | `@ram_revamped_history_size` | `30` | 為走勢線及趨勢保留的取樣數目 |
 | `@ram_revamped_enable_logging` | 未設定 | `1` 把沒有讀到數值的取樣寫入 `~/.tmux/ram-revamped-logs/`；只能以 tmux 選項設定 |
 

@@ -152,6 +152,15 @@ set -g @ram_revamped_render 'options'
 set -g @ram_revamped_fixed_width 'on'
 ```
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@ram_revamped_medium` names; below the lower one, only those `@ram_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @ram_revamped_compact 'percentage fg_color'
+```
+
 ### Tier colors
 
 The tier styles are empty by default, so `#{ram_fg_color}`, `#{ram_bg_color}` and `#{ram_pressure_fg_color}` print nothing until you set them. These palettes map low use to green, medium to yellow and high to red:
@@ -192,6 +201,9 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 | `@ram_revamped_interval` | `5` | Seconds a sample stays fresh |
 | `@ram_revamped_detail_interval` | `60` | Seconds the pressure and the top process stay fresh |
 | `@ram_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls; any other value means `jobs` |
+| `@ram_revamped_medium` | `percentage icon fg_color bg_color swap_icon swap_color pressure_fg_color available swap pressure` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@ram_revamped_compact` | `percentage icon fg_color bg_color swap_icon swap_color pressure_fg_color` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@ram_revamped_history_size` | `30` | Samples kept for the sparkline and the trend |
 | `@ram_revamped_enable_logging` | unset | `1` writes a sample that found no figures to `~/.tmux/ram-revamped-logs/`; a tmux option only |
 

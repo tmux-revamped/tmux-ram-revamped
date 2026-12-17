@@ -152,6 +152,15 @@ set -g @ram_revamped_render 'options'
 set -g @ram_revamped_fixed_width 'on'
 ```
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@ram_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@ram_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @ram_revamped_compact 'percentage fg_color'
+```
+
 ### 段階ごとの色
 
 段階のスタイルは既定では空なので、設定するまで `#{ram_fg_color}`、`#{ram_bg_color}`、`#{ram_pressure_fg_color}` は何も出力しません。以下の配色は、使用量の少ない段階を緑、中程度を黄、多い段階を赤に対応させています。
@@ -192,6 +201,9 @@ set -g @ram_revamped_fixed_width 'on'
 | `@ram_revamped_interval` | `5` | 計測値が新しいとみなされる秒数です |
 | `@ram_revamped_detail_interval` | `60` | プレッシャーと最大のプロセスが新しいとみなされる秒数です |
 | `@ram_revamped_render` | `jobs` | `options` にすると `#()` の呼び出しの代わりに公開済みのオプションを読みます。それ以外の値は `jobs` として扱います |
+| `@ram_revamped_medium` | `percentage icon fg_color bg_color swap_icon swap_color pressure_fg_color available swap pressure` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@ram_revamped_compact` | `percentage icon fg_color bg_color swap_icon swap_color pressure_fg_color` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@ram_revamped_history_size` | `30` | スパークラインと傾向のために残す計測値の数です |
 | `@ram_revamped_enable_logging` | 未設定 | `1` で、値を得られなかった計測を `~/.tmux/ram-revamped-logs/` に書きます。tmux オプションでのみ指定できます |
 

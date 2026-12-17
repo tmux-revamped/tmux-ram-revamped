@@ -17,7 +17,7 @@ RAM_REVAMPED_RAM_LOADED=1
 . "${REVAMPED_LIB}/ticker.sh"
 
 ram_revamped_format() {
-  printf '%s\n' "${RAM_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${RAM_REVAMPED_LIVE}" '{ printf "%s#{@ram_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@ram_revamped_%s}", name[i] } }'
+  printf '%s\n' "${RAM_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${RAM_REVAMPED_LIVE}" '{ printf "%s#{@ram_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@ram_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 ram_revamped_resolve() {
@@ -36,6 +36,7 @@ ram_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -751,26 +752,12 @@ ram_revamped_plan_keys() {
 }
 
 ram_revamped_replaced() {
-  printf '%s\n' "$1" | RAM_REVAMPED_PUT="${RAM_REVAMPED_JOB}" awk -v mode="${RAM_REVAMPED_S_render}" -v kinds="${RAM_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["RAM_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = "#{ram_" kind[i] "}"
-        target = (mode == "options") ? "#{E:@ram_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${RAM_REVAMPED_S_breakpoints}"
+  if [ "${RAM_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{ram_' "${RAM_REVAMPED_METRICS}" '#{E:@ram_revamped_out_' '}' "${RAM_REVAMPED_S_medium}" "${RAM_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{ram_' "${RAM_REVAMPED_METRICS}" "#(${RAM_REVAMPED_JOB} status " ')' "${RAM_REVAMPED_S_medium}" "${RAM_REVAMPED_S_compact}"
 }
 
 ram_revamped_used() {

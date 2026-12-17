@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the popup on M-r and turns the placeholder into its job, which shows the memory in use" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{ram_percentage} #{ram_available} #{ram_swap} end'
 
   # Act
@@ -39,6 +40,26 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/ram-revamped' status percentage) #('${ROOT}/bin/ram-revamped' status available) #('${ROOT}/bin/ram-revamped' status swap) end" ]]
   wait_for host_shows "69% 31% 25% end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g status-right '[#{ram_percentage}][#{ram_available}][#{ram_text}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[69%][31%][RAM 69% used, 31% available, swap 25%]' 150 '[69%][31%][]' 90 '[69%][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -58,6 +79,7 @@ everything() {
 
 @test "entrypoint - a process name that holds a tmux format is shown as text" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{ram_top_process} end'
 
   # Act
@@ -69,6 +91,7 @@ everything() {
 
 @test "entrypoint - the pressure, the text, the graph and the trend reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{ram_pressure} #{ram_text} #{ram_graph}#{ram_trend} end'
 
   # Act
@@ -167,6 +190,7 @@ everything() {
     *) tmux set-option -g "@ram_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @ram_revamped_render options
   tmux set-option -g status-right '#{ram_percentage} end'
 
@@ -177,7 +201,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@ram_revamped_out_percentage} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@ram_revamped_out_percentage},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
