@@ -370,7 +370,7 @@ tmux 加载插件时，[`ram-revamped.tmux`](ram-revamped.tmux) 运行一次。�
 
 | 系统 | 状态 |
 | :------- | :------- |
-| macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
+| macOS | Apple Silicon 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
