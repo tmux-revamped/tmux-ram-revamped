@@ -154,7 +154,7 @@ set -g @ram_revamped_fixed_width 'on'
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@ram_revamped_medium` names; below the lower one, only those `@ram_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form a placeholder drops its label and padding; in the compact form the absolute figure also drops to the used size, such as `8.1G`, the reclaimable size to its figure and unit letter, the breakdown, the top process and the text to 8 characters and the graph to its last five readings. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@ram_revamped_medium` names; below the lower one, only those `@ram_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -180,7 +180,7 @@ Each value goes in a style, such as `set -g @ram_revamped_low_fg_color '#[fg=#a6
 | :-------- | :------------- |
 | `ram-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `ram-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `ram-revamped status NAME` | Prints one placeholder, such as `percentage`, `swap` or `graph`; the status line runs it |
+| `ram-revamped status NAME [FORM]` | Prints one placeholder, such as `percentage`, `swap` or `graph`, in its `medium` or `compact` form when one is given; the status line runs it |
 | `ram-revamped refresh` | Samples the memory now and says how much is in use |
 | `ram-revamped card` | Reads everything now and prints one row per figure |
 | `ram-revamped popup` | Opens a memory monitor in a tmux popup: btop, else htop, else the system's own figures; the popup key runs it |

@@ -53,8 +53,10 @@ ram-revamped - memory, swap and pressure in the status bar
 usage:
   ram-revamped apply          bind the key and fill the placeholders
   ram-revamped list           print what apply would send to tmux
-  ram-revamped status NAME    print one placeholder: percentage, icon,
-                              fg_color, bg_color, available, swap,
+  ram-revamped status NAME [FORM]
+                              print one placeholder, in its medium or
+                              compact FORM when one is given: percentage,
+                              icon, fg_color, bg_color, available, swap,
                               swap_icon, swap_color, pressure,
                               pressure_fg_color, breakdown, absolute,
                               commit, reclaimable, top_process, graph,
@@ -382,7 +384,7 @@ ram_revamped_card() {
 
 ram_revamped_status_command() {
   case " ${RAM_REVAMPED_METRICS} " in
-  *" ${1:-} "*) ram_revamped_status "$1" ;;
+  *" ${1:-} "*) ram_revamped_status "$1" "${2:-}" ;;
   *) ram_revamped_status_refused "${1:-}" ;;
   esac
 }
@@ -504,7 +506,7 @@ ram_revamped_run() {
   [ -z "${ram_revamped_json}" ] || [ "${1:-}" = list ] || ram_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) ram_revamped_apply ;;
-  status) ram_revamped_status_command "${2:-}" ;;
+  status) ram_revamped_status_command "${2:-}" "${3:-}" ;;
   popup) ram_revamped_popup ;;
   daemon) ram_revamped_daemon_command ;;
   *)

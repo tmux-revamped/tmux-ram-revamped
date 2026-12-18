@@ -666,9 +666,104 @@ ram_revamped_label() {
   RAM_REVAMPED_LABEL=$(printf '%b' "${RAM_REVAMPED_GLYPH}")
 }
 
+ram_revamped_drop_first() {
+  ram_revamped_drop_first_item="${RAM_REVAMPED_HISTORY%% *}"
+  RAM_REVAMPED_HISTORY="${RAM_REVAMPED_HISTORY#"${ram_revamped_drop_first_item}"}"
+  RAM_REVAMPED_HISTORY="${RAM_REVAMPED_HISTORY# }"
+}
+
+ram_revamped_compact_graph() {
+  ram_revamped_compact_graph_keep="${RAM_REVAMPED_S_history}"
+  RAM_REVAMPED_HISTORY="${RAM_REVAMPED_S_history}"
+  ram_revamped_compact_graph_count=0
+  while [ -n "${RAM_REVAMPED_HISTORY}" ]; do
+    ram_revamped_drop_first
+    ram_revamped_compact_graph_count=$((ram_revamped_compact_graph_count + 1))
+  done
+  RAM_REVAMPED_HISTORY="${RAM_REVAMPED_S_history}"
+  while [ "${ram_revamped_compact_graph_count}" -gt "${RAM_REVAMPED_COMPACT_GRAPH}" ]; do
+    ram_revamped_drop_first
+    ram_revamped_compact_graph_count=$((ram_revamped_compact_graph_count - 1))
+  done
+  RAM_REVAMPED_S_history="${RAM_REVAMPED_HISTORY}"
+  ram_revamped_value_graph
+  RAM_REVAMPED_S_history="${ram_revamped_compact_graph_keep}"
+}
+
+ram_revamped_cut() {
+  ram_revamped_cut_locale="${LC_ALL-}"
+  ram_revamped_cut_locale_set="${LC_ALL+set}"
+  LC_ALL=C
+  ram_revamped_cut_rest="${RAM_REVAMPED_OUT}" ram_revamped_cut_kept="" ram_revamped_cut_count=0
+  while [ -n "${ram_revamped_cut_rest}" ]; do
+    ram_revamped_cut_tail="${ram_revamped_cut_rest#?}"
+    ram_revamped_cut_byte="${ram_revamped_cut_rest%"${ram_revamped_cut_tail}"}"
+    case "${ram_revamped_cut_byte}" in
+    '#' | '%')
+      case "${ram_revamped_cut_tail}" in
+      "${ram_revamped_cut_byte}"*)
+        ram_revamped_cut_tail="${ram_revamped_cut_tail#?}"
+        ram_revamped_cut_byte="${ram_revamped_cut_byte}${ram_revamped_cut_byte}"
+        ;;
+      *) : ;;
+      esac
+      ;;
+    *) : ;;
+    esac
+    case "${REVAMPED_PUBLISH_CONTINUATION}" in
+    *"${ram_revamped_cut_byte}"*) : ;;
+    *) ram_revamped_cut_count=$((ram_revamped_cut_count + 1)) ;;
+    esac
+    [ "${ram_revamped_cut_count}" -le "${RAM_REVAMPED_COMPACT_TEXT}" ] || break
+    ram_revamped_cut_kept="${ram_revamped_cut_kept}${ram_revamped_cut_byte}"
+    ram_revamped_cut_rest="${ram_revamped_cut_tail}"
+  done
+  if [ "${ram_revamped_cut_locale_set}" = set ]; then
+    LC_ALL="${ram_revamped_cut_locale}"
+  else
+    unset LC_ALL
+  fi
+  RAM_REVAMPED_OUT="${ram_revamped_cut_kept}"
+}
+
+ram_revamped_compact_size() {
+  ram_revamped_compact_size_head="${RAM_REVAMPED_OUT%%/*}"
+  RAM_REVAMPED_OUT="${ram_revamped_compact_size_head%" "}"
+}
+
+ram_revamped_compact_unit() {
+  ram_revamped_compact_unit_figure="${RAM_REVAMPED_OUT%%[!0-9.]*}"
+  ram_revamped_compact_unit_rest="${RAM_REVAMPED_OUT#"${ram_revamped_compact_unit_figure}"}"
+  [ -n "${ram_revamped_compact_unit_figure}" ] || return 0
+  ram_revamped_compact_unit_rest="${ram_revamped_compact_unit_rest# }"
+  ram_revamped_compact_unit_letter="${ram_revamped_compact_unit_rest%"${ram_revamped_compact_unit_rest#?}"}"
+  case "${ram_revamped_compact_unit_letter}" in
+  [A-Za-z]) RAM_REVAMPED_OUT="${ram_revamped_compact_unit_figure}${ram_revamped_compact_unit_letter}" ;;
+  *) : ;;
+  esac
+}
+
+ram_revamped_compact() {
+  case "$1" in
+  absolute) ram_revamped_compact_size ;;
+  reclaimable) ram_revamped_compact_unit ;;
+  breakdown | top_process | text) ram_revamped_cut ;;
+  graph) ram_revamped_compact_graph ;;
+  *) : ;;
+  esac
+}
+
 ram_revamped_output() {
   ram_revamped_value "$1" || return
   [ -n "${RAM_REVAMPED_OUT}" ] || return 0
+  case "${RAM_REVAMPED_FORM}" in
+  medium) return 0 ;;
+  compact)
+    ram_revamped_compact "$1"
+    return 0
+    ;;
+  *) : ;;
+  esac
   case " ${RAM_REVAMPED_LABELLED} " in
   *" $1 "*) ram_revamped_own "$1" ;;
   *) return 0 ;;
@@ -684,6 +779,10 @@ ram_revamped_show() {
 }
 
 ram_revamped_status() {
+  case "${2:-}" in
+  medium | compact) RAM_REVAMPED_FORM="$2" ;;
+  *) RAM_REVAMPED_FORM=full ;;
+  esac
   ram_revamped_load || return
   ram_revamped_now
   ram_revamped_limit
@@ -692,6 +791,21 @@ ram_revamped_status() {
     revamped_cache_refresh_if_stale percent "${RAM_REVAMPED_LIMIT}" ram_revamped_refresh || :
   fi
   ram_revamped_show "$1"
+}
+
+ram_revamped_publish_forms() {
+  RAM_REVAMPED_FORM=full
+  ram_revamped_output "$1"
+  revamped_publish_add "@ram_revamped_out_$1" "${RAM_REVAMPED_OUT}"
+  case " ${RAM_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for RAM_REVAMPED_FORM in medium compact; do
+    ram_revamped_output "$1"
+    revamped_publish_add "@ram_revamped_out_$1_${RAM_REVAMPED_FORM}" "${RAM_REVAMPED_OUT}"
+  done
+  RAM_REVAMPED_FORM=full
 }
 
 ram_revamped_publish() {
@@ -704,8 +818,7 @@ ram_revamped_publish() {
     ram_revamped_publish_rest="${ram_revamped_publish_rest#"${ram_revamped_publish_metric}"}"
     ram_revamped_publish_rest="${ram_revamped_publish_rest# }"
     [ -n "${ram_revamped_publish_metric}" ] || continue
-    ram_revamped_output "${ram_revamped_publish_metric}"
-    revamped_publish_add "@ram_revamped_out_${ram_revamped_publish_metric}" "${RAM_REVAMPED_OUT}"
+    ram_revamped_publish_forms "${ram_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }
@@ -754,10 +867,10 @@ ram_revamped_plan_keys() {
 ram_revamped_replaced() {
   revamped_publish_breakpoints "${RAM_REVAMPED_S_breakpoints}"
   if [ "${RAM_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{ram_' "${RAM_REVAMPED_METRICS}" '#{E:@ram_revamped_out_' '}' "${RAM_REVAMPED_S_medium}" "${RAM_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{ram_' "${RAM_REVAMPED_METRICS}" '#{E:@ram_revamped_out_' '}' "${RAM_REVAMPED_S_medium}" "${RAM_REVAMPED_S_compact}" "${RAM_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{ram_' "${RAM_REVAMPED_METRICS}" "#(${RAM_REVAMPED_JOB} status " ')' "${RAM_REVAMPED_S_medium}" "${RAM_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{ram_' "${RAM_REVAMPED_METRICS}" "#(${RAM_REVAMPED_JOB} status " ')' "${RAM_REVAMPED_S_medium}" "${RAM_REVAMPED_S_compact}" "${RAM_REVAMPED_SHORT}" ' '
 }
 
 ram_revamped_used() {

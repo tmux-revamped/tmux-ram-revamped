@@ -53,6 +53,110 @@ status_of() {
   [[ "${lines[5]}" == "rec 3.9G" ]]
 }
 
+shown_as() {
+  lib_run ram 'ram_revamped_load; RAM_REVAMPED_FORM='"$1"'; ram_revamped_show '"$2"
+}
+
+@test "ram - the medium form prints the value with no label and no padding" {
+  # Arrange
+  sampled 55
+  option percentage_label 'mem:'
+  option fixed_width on
+
+  # Act
+  status_of "percentage medium"
+
+  # Assert
+  [[ "${output}" == "55%" ]]
+}
+
+@test "ram - the compact form cuts the absolute figure to the used size" {
+  # Arrange
+  sampled 55
+  option absolute "8.1G 16G"
+  option absolute_format '%s/%s'
+
+  # Act
+  shown_as compact absolute
+
+  # Assert
+  [[ "${output}" == "8.1G" ]]
+}
+
+@test "ram - the compact form keeps the figure of a size with a unit word and its first letter" {
+  # Arrange
+  sampled 55
+  option reclaimable '3.9 GB'
+
+  # Act
+  shown_as compact reclaimable
+
+  # Assert
+  [[ "${output}" == "3.9G" ]]
+}
+
+@test "ram - the compact form leaves a percent as it is" {
+  # Arrange
+  sampled 55
+  option percentage_label 'mem:'
+
+  # Act
+  shown_as compact percentage
+
+  # Assert
+  [[ "${output}" == "55%" ]]
+}
+
+@test "ram - the compact form cuts the top process to 8 characters" {
+  # Arrange
+  sampled 55
+  option top_process "200M $(printf 'caf\303\251-browser-helper')"
+
+  # Act
+  shown_as compact top_process
+
+  # Assert
+  [[ "${output}" == "$(printf 'caf\303\251-bro')" ]]
+}
+
+@test "ram - the compact form cuts the text to 8 characters" {
+  # Arrange
+  sampled 55
+
+  # Act
+  shown_as compact text
+
+  # Assert
+  [[ "${output}" == "RAM 55% " ]]
+}
+
+@test "ram - the compact form of the graph draws only the last five readings" {
+  # Arrange
+  local low mid
+  sampled 55
+  option history "10 20 30 40 50 60 70"
+  low=$(printf '\342\226\203\342\226\204')
+  mid=$(printf '\342\226\205\342\226\205\342\226\206')
+
+  # Act
+  shown_as compact graph
+
+  # Assert
+  [[ "${output}" == "${low}${mid}" ]]
+}
+
+@test "ram - a form the status command does not know prints the full form" {
+  # Arrange
+  sampled 55
+  option percentage_label 'mem:'
+
+  # Act
+  status_of "percentage wide"
+
+  # Assert
+  [[ "${output}" == "mem: 55%" ]]
+}
+
 @test "ram - with no sample stored every placeholder prints nothing" {
   # Arrange
   option low_fg_color '#[fg=green]'
@@ -527,7 +631,7 @@ status_of() {
   [[ "${status}" -eq 0 ]]
   holds out_percentage "75%%"
   holds out_top_process "My ##1 200M"
-  run sent 'set-option -gq @ram_revamped_out_percentage 75%% ; set-option -gq @ram_revamped_out_top_process My ##1 200M ; refresh-client -S -t client-a'
+  run sent 'set-option -gq @ram_revamped_out_percentage 75%% ; set-option -gq @ram_revamped_out_percentage_medium 75%% ; set-option -gq @ram_revamped_out_percentage_compact 75%% ; set-option -gq @ram_revamped_out_top_process My ##1 200M ; set-option -gq @ram_revamped_out_top_process_medium My ##1 200M ; set-option -gq @ram_revamped_out_top_process_compact My ##1 20 ; refresh-client -S -t client-a'
   [[ "${output}" == "1" ]]
 }
 

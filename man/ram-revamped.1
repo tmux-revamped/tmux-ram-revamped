@@ -50,7 +50,7 @@ Bind the popup key and replace the status placeholders now. In the options rende
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored sample: percentage, icon, fg_color, bg_color, available, swap, swap_icon, swap_color, pressure, pressure_fg_color, breakdown, absolute, commit, reclaimable, top_process, graph, trend or text. The status line runs it, and it starts a sample in the background when the stored one is older than the interval.
+Print one placeholder from the stored sample: percentage, icon, fg_color, bg_color, available, swap, swap_icon, swap_color, pressure, pressure_fg_color, breakdown, absolute, commit, reclaimable, top_process, graph, trend or text. The status line runs it, and it starts a sample in the background when the stored one is older than the interval. A second argument, medium or compact, prints the placeholder's shorter form: medium drops the label and the padding, and compact also cuts the absolute figure to the used size, the reclaimable size to its figure and the first letter of its unit, the breakdown, the top process and the text to 8 characters and the graph to its last five readings; any other second argument prints the full form.
 .TP
 .B refresh
 Sample the memory now, read the pressure and the top process when the status line uses them, store the sample and say how much memory is in use.

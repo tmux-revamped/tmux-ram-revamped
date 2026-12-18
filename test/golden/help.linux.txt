@@ -4,8 +4,10 @@ ram-revamped - memory, swap and pressure in the status bar
 usage:
   ram-revamped apply          bind the key and fill the placeholders
   ram-revamped list           print what apply would send to tmux
-  ram-revamped status NAME    print one placeholder: percentage, icon,
-                              fg_color, bg_color, available, swap,
+  ram-revamped status NAME [FORM]
+                              print one placeholder, in its medium or
+                              compact FORM when one is given: percentage,
+                              icon, fg_color, bg_color, available, swap,
                               swap_icon, swap_color, pressure,
                               pressure_fg_color, breakdown, absolute,
                               commit, reclaimable, top_process, graph,

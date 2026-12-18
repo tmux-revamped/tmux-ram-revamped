@@ -62,6 +62,21 @@ host_walk() {
   [[ "${output}" == "250|150|90|" ]]
 }
 
+@test "entrypoint - a client draws the label at full width, drops it in the shorter forms and shortens the text at compact width" {
+  # Arrange
+  tmux set-option -g @ram_revamped_percentage_label M
+  tmux set-option -g @ram_revamped_medium 'percentage text'
+  tmux set-option -g @ram_revamped_compact 'percentage text'
+  tmux set-option -g status-right '[#{ram_percentage}][#{ram_text}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[M 69%][RAM 69% used, 31% available, swap 25%]' 150 '[69%][RAM 69% used, 31% available, swap 25%]' 90 '[69%][RAM 69% ]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading twice changes nothing" {
   # Arrange
   local before after
@@ -104,6 +119,7 @@ host_walk() {
 
 @test "entrypoint - in the nerd set a label set to nothing on a real server means the default, so every metric keeps its glyph" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @ram_revamped_icons nerd
   tmux set-option -g @ram_revamped_swap_label ''
   tmux set-option -g status-right '#{ram_percentage} #{ram_swap} end'
@@ -117,6 +133,7 @@ host_walk() {
 
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-environment -g RAM_REVAMPED_PERCENTAGE_FORMAT 'mem %s%%'
   tmux set-option -g status-right '#{ram_percentage} end'
 
@@ -129,6 +146,7 @@ host_walk() {
 
 @test "entrypoint - a checkout whose path holds a space, a quote, a hash and a percent sign loads, shows the memory and takes its key" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/ram-revamped.tmux" "${copy}/"
@@ -206,6 +224,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @ram_revamped_render options
   tmux set-option -g status-right $'a\n#{ram_percentage} \\n\nb'
 

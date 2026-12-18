@@ -154,7 +154,7 @@ set -g @ram_revamped_fixed_width 'on'
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@ram_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@ram_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式省去标签和填充；紧凑形式还把绝对值缩成已用量（例如 `8.1G`），把可回收量缩成数值和单位首字母，把明细、占用最多的进程和文本缩成 8 个字符，把图表缩成最近五次读数。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@ram_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@ram_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -180,7 +180,7 @@ set -g @ram_revamped_compact 'percentage fg_color'
 | :-------- | :------------- |
 | `ram-revamped apply` | 绑定弹窗按键并立即替换占位符；tmux 加载插件时入口脚本会运行它 |
 | `ram-revamped list` | 显示 `apply` 将发送的每条命令，不做任何更改；`--json` 输出一个对象 |
-| `ram-revamped status NAME` | 输出一个占位符，例如 `percentage`、`swap` 或 `graph`；状态栏会运行它 |
+| `ram-revamped status NAME [FORM]` | 输出一个占位符，例如 `percentage`、`swap` 或 `graph`，给出 `medium` 或 `compact` 时输出该形式；状态栏会运行它 |
 | `ram-revamped refresh` | 立即采样内存，并说明已用多少 |
 | `ram-revamped card` | 立即读取全部数值，每个数值显示一行 |
 | `ram-revamped popup` | 在 tmux 弹窗中打开内存监视器：btop，没有则 htop，再没有则显示系统自带的数值；弹窗按键会运行它 |
