@@ -248,6 +248,14 @@ set -g @ram_revamped_compact 'percentage fg_color'
 | `@ram_revamped_fixed_width` | `off` | `on` 把百分比补齐到 4 个字符，从 `9%` 变为 `42%` 时状态栏不会移动 |
 | `@ram_revamped_<metric>_width` | 空 | 把某个值补齐到此字符数。较长的值不会被截断 |
 
+### 通知
+
+把 `@ram_revamped_notify` 设为 `1`，采样发现已用内存进入高档时，发送一次标题为 "Memory almost full" 的桌面通知，下一次要等内存离开该档之后。高档从哪个百分比开始由 `@ram_revamped_high_thresh` 决定。通知在 Linux 上需要 `notify-send`，在 macOS 上需要 `osascript`，`ram-revamped doctor` 会列出实际使用的那个。
+
+| 选项 | 默认值 | 作用 |
+| :----- | :------- | :----- |
+| `@ram_revamped_notify` | `0` | `1` 在已用内存进入高档时发送桌面通知，每段高占用一次 |
+
 ### 弹窗
 
 | 选项 | 默认值 | 含义 |
@@ -267,6 +275,7 @@ set -g @ram_revamped_compact 'percentage fg_color'
 | `@ram_revamped_out_<metric>` | 选项模式下每个指标渲染后的值 |
 | `@ram_revamped_ticker_pid` | 选项模式后台进程的进程 ID |
 | `@ram_revamped_percent` 等数值、`_ts`、`_lock` | 保存的采样、每次读取的时间和刷新锁 |
+| `@ram_revamped_notified` | 当前这段高内存占用已通知时为 1 |
 
 ## 按键绑定
 

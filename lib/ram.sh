@@ -9,6 +9,8 @@ RAM_REVAMPED_RAM_LOADED=1
 . "${REVAMPED_LIB}/platform.sh"
 # shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
+. "${REVAMPED_LIB}/notify.sh"
 # shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
 # shellcheck source=SCRIPTDIR/../lib/publish.sh
@@ -429,7 +431,29 @@ ram_revamped_due() {
   [ "$((RAM_REVAMPED_NOW - ram_revamped_due_ts))" -gt "${RAM_REVAMPED_DETAIL}" ]
 }
 
+ram_revamped_alert() {
+  [ "${RAM_REVAMPED_S_notify}" = 1 ] || return 0
+  revamped_cache_is_number "${RAM_REVAMPED_F_percent}" || return 0
+  ram_revamped_tier "${RAM_REVAMPED_F_percent}"
+  case "${RAM_REVAMPED_TIER}:${RAM_REVAMPED_S_notified}" in
+  high:1) return 0 ;;
+  high:*)
+    ram_revamped_store notified 1 || return
+    RAM_REVAMPED_ALERT="${RAM_REVAMPED_F_percent}"
+    ;;
+  *:1) ram_revamped_store notified 0 ;;
+  *) return 0 ;;
+  esac
+}
+
+ram_revamped_announce() {
+  [ -n "${RAM_REVAMPED_ALERT}" ] || return 0
+  [ "${RAM_REVAMPED_STORED}" = 1 ] || return 0
+  revamped_notify_send "Memory almost full" "RAM is at ${RAM_REVAMPED_ALERT}%."
+}
+
 ram_revamped_sample() {
+  RAM_REVAMPED_ALERT=""
   if revamped_is_macos; then
     ram_revamped_raw_macos
   else
@@ -462,8 +486,9 @@ ram_revamped_sample() {
   fi
   if [ "${ram_revamped_sample_top}" = 1 ]; then
     ram_revamped_store top_process "${RAM_REVAMPED_F_top_process}" || return
-    ram_revamped_store top_process_ts "${RAM_REVAMPED_NOW}"
+    ram_revamped_store top_process_ts "${RAM_REVAMPED_NOW}" || return
   fi
+  ram_revamped_alert
 }
 
 ram_revamped_refresh() {
@@ -472,6 +497,7 @@ ram_revamped_refresh() {
   ram_revamped_sample || return
   RAM_REVAMPED_STORED=1
   ram_revamped_send || RAM_REVAMPED_STORED=0
+  ram_revamped_announce
   [ -n "${RAM_REVAMPED_F_percent}" ] || ram_revamped_log "no memory figures were read"
 }
 

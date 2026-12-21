@@ -38,6 +38,9 @@ sampling:
 tiers:
   --medium-thresh PERCENT     where the medium tier starts
   --high-thresh PERCENT       where the high tier starts
+  --notify 0|1                1 sends a desktop notification when the
+                              memory reaches its high tier, once per
+                              episode
   --TIER-icon TEXT            what #{ram_icon} prints in the low, medium
                               or high tier
   --TIER-fg-color STYLE       what #{ram_fg_color} prints in each tier
@@ -107,6 +110,8 @@ tmux options:
                                     (default 50)
   @ram_revamped_high_thresh         percent that starts the high tier
                                     (default 85)
+  @ram_revamped_notify              1 notifies once when the memory
+                                    reaches its high tier (default 0)
   @ram_revamped_<tier>_icon         icon of the low, medium or high tier
                                     (default one, two or three bars)
   @ram_revamped_<tier>_fg_color     style of #{ram_fg_color} in each tier

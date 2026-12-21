@@ -5,6 +5,7 @@ sysctl             warn     without it the swap stays empty
 commit             warn     macOS keeps no commit limit, so the commit ratio stays empty
 ps                 warn     without it the top process stays empty
 monitor            warn     neither btop nor htop is installed, so the popup runs vm_stat 1
+notifier           ok       osascript
 settings           ok       every option holds a value it knows
 keys               ok       every key it binds is free or its own
 gum                ok       <path>

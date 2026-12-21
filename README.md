@@ -248,6 +248,14 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 | `@ram_revamped_fixed_width` | `off` | `on` pads percentages to 4 characters, so a change from `9%` to `42%` does not shift the status line |
 | `@ram_revamped_<metric>_width` | empty | Pad one value to this many characters. A longer value is never cut |
 
+### Notifications
+
+`@ram_revamped_notify` set to `1` sends one desktop notification, titled "Memory almost full", when a sample finds the used memory in the high tier, and the next only after it left that tier. `@ram_revamped_high_thresh` sets where the high tier starts. A notification needs `notify-send` on Linux or `osascript` on macOS, and `ram-revamped doctor` names the one in use.
+
+| Option | Default | Meaning |
+| :------- | :-------- | :-------- |
+| `@ram_revamped_notify` | `0` | `1` sends a desktop notification when the used memory reaches its high tier, once per episode |
+
 ### Popup
 
 | Option | Default | Meaning |
@@ -267,6 +275,7 @@ The plugin writes these options itself. Do not set them.
 | `@ram_revamped_out_<metric>` | The rendered value of each metric in options mode |
 | `@ram_revamped_ticker_pid` | The process id of the options-mode background process |
 | `@ram_revamped_percent` and the other figures, `_ts`, `_lock` | The stored sample, the time of each reading and the refresh lock |
+| `@ram_revamped_notified` | `1` while the current high memory episode was notified |
 
 ## Key bindings
 

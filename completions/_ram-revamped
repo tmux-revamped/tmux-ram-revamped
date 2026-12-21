@@ -78,6 +78,7 @@ _ram_revamped() {
     '--top-process-width[width of the top process]:value:' \
     '--graph-width[width of the graph]:value:' \
     '--trend-width[width of the trend]:value:' \
+    '--notify[1 notifies once when the memory reaches its high tier]:value:(0 1)' \
     '1:command:->command' \
     '2:name:(percentage icon fg_color bg_color available swap swap_icon swap_color pressure pressure_fg_color breakdown absolute commit reclaimable top_process graph trend text)'
 

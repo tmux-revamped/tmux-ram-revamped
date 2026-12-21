@@ -20,7 +20,7 @@ setup() {
   fake_tmux
   fake_date
   linux
-  harness_hide vm_stat sysctl ps btop htop free
+  harness_hide vm_stat sysctl ps btop htop free notify-send osascript
 }
 
 quiet() {

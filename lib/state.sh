@@ -62,10 +62,11 @@ commit_width
 reclaimable_width
 top_process_width
 graph_width
-trend_width'
-RAM_REVAMPED_NAMES='popup_key popup_width popup_height interval detail_interval render medium compact history_size medium_thresh high_thresh swap_warn_thresh trend_threshold low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color swap_active_icon swap_active_color trend_up trend_down trend_flat percentage_format available_format swap_format pressure_format breakdown_format absolute_format commit_format reclaimable_format top_process_format icons fixed_width percentage_label available_label swap_label pressure_label breakdown_label absolute_label commit_label reclaimable_label top_process_label graph_label trend_label percentage_width available_width swap_width pressure_width breakdown_width absolute_width commit_width reclaimable_width top_process_width graph_width trend_width'
-RAM_REVAMPED_CARRIED='popup_width popup_height interval detail_interval render history_size medium_thresh high_thresh swap_warn_thresh trend_threshold low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color swap_active_icon swap_active_color trend_up trend_down trend_flat percentage_format available_format swap_format pressure_format breakdown_format absolute_format commit_format reclaimable_format top_process_format icons fixed_width percentage_label available_label swap_label pressure_label breakdown_label absolute_label commit_label reclaimable_label top_process_label graph_label trend_label percentage_width available_width swap_width pressure_width breakdown_width absolute_width commit_width reclaimable_width top_process_width graph_width trend_width'
-RAM_REVAMPED_LIVE='percent available swap pressure breakdown absolute commit reclaimable top_process history percent_ts percent_lock percent_lock_ts pressure_ts top_process_ts published'
+trend_width
+notify	0'
+RAM_REVAMPED_NAMES='popup_key popup_width popup_height interval detail_interval render medium compact history_size medium_thresh high_thresh swap_warn_thresh trend_threshold low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color swap_active_icon swap_active_color trend_up trend_down trend_flat percentage_format available_format swap_format pressure_format breakdown_format absolute_format commit_format reclaimable_format top_process_format icons fixed_width percentage_label available_label swap_label pressure_label breakdown_label absolute_label commit_label reclaimable_label top_process_label graph_label trend_label percentage_width available_width swap_width pressure_width breakdown_width absolute_width commit_width reclaimable_width top_process_width graph_width trend_width notify'
+RAM_REVAMPED_CARRIED='popup_width popup_height interval detail_interval render history_size medium_thresh high_thresh swap_warn_thresh trend_threshold low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color swap_active_icon swap_active_color trend_up trend_down trend_flat percentage_format available_format swap_format pressure_format breakdown_format absolute_format commit_format reclaimable_format top_process_format icons fixed_width percentage_label available_label swap_label pressure_label breakdown_label absolute_label commit_label reclaimable_label top_process_label graph_label trend_label percentage_width available_width swap_width pressure_width breakdown_width absolute_width commit_width reclaimable_width top_process_width graph_width trend_width notify'
+RAM_REVAMPED_LIVE='percent available swap pressure breakdown absolute commit reclaimable top_process history percent_ts percent_lock percent_lock_ts pressure_ts top_process_ts notified published'
 RAM_REVAMPED_S_popup_key='M-r'
 RAM_REVAMPED_S_popup_width='80%'
 RAM_REVAMPED_S_popup_height='60%'
@@ -127,6 +128,7 @@ RAM_REVAMPED_S_reclaimable_width=''
 RAM_REVAMPED_S_top_process_width=''
 RAM_REVAMPED_S_graph_width=''
 RAM_REVAMPED_S_trend_width=''
+RAM_REVAMPED_S_notify='0'
 RAM_REVAMPED_S_percent=''
 RAM_REVAMPED_S_available=''
 RAM_REVAMPED_S_swap=''
@@ -142,6 +144,7 @@ RAM_REVAMPED_S_percent_lock=''
 RAM_REVAMPED_S_percent_lock_ts=''
 RAM_REVAMPED_S_pressure_ts=''
 RAM_REVAMPED_S_top_process_ts=''
+RAM_REVAMPED_S_notified=''
 RAM_REVAMPED_S_published=''
 RAM_REVAMPED_METRICS='percentage icon fg_color bg_color available swap swap_icon swap_color pressure pressure_fg_color breakdown absolute commit reclaimable top_process graph trend text'
 RAM_REVAMPED_LABELLED='percentage available swap pressure breakdown absolute commit reclaimable top_process graph trend'
@@ -181,6 +184,7 @@ RAM_REVAMPED_WANT=''
 RAM_REVAMPED_RAW=''
 RAM_REVAMPED_PAGE=4096
 RAM_REVAMPED_STORED=0
+RAM_REVAMPED_ALERT=''
 RAM_REVAMPED_TIER='low'
 RAM_REVAMPED_OUT=''
 RAM_REVAMPED_LABEL=''
@@ -221,4 +225,5 @@ graph_width	number
 trend_width	number
 render	jobs options
 icons	ascii nerd
-fixed_width	on off'
+fixed_width	on off
+notify	0 1'

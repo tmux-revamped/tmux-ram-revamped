@@ -322,6 +322,9 @@ Characters the trend is padded to on the left. A longer value is never cut. The 
 .B @ram_revamped_enable_logging
 1 writes a sample that found no figures to ~/.tmux/ram\-revamped\-logs/ram\-revamped.log. It is read as a tmux option only. The default is unset.
 .TP
+.B @ram_revamped_notify
+1 sends a desktop notification when the used memory reaches its high tier, once per episode and again only after it left that tier. The default is 0.
+.TP
 .B @revamped_theme
 The theme of every tmux-revamped tool, when nothing else sets one. The default
 is
@@ -336,7 +339,8 @@ The stored sample lives in
 .BR _absolute ,
 .BR _commit ,
 .BR _reclaimable ,
-.BR _top_process
+.BR _top_process ,
+.BR _notified
 and
 .BR _history ,
 with the time of the sample, of the pressure and of the top process in

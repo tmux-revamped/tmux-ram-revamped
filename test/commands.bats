@@ -314,6 +314,8 @@ STUB
   [[ "${output}" == "ram-revamped: --icons must be ascii or nerd, got: emoji" ]]
   tool --fixed-width yes status text
   [[ "${output}" == "ram-revamped: --fixed-width must be on or off, got: yes" ]]
+  tool --notify yes status text
+  [[ "${output}" == "ram-revamped: --notify must be 0 or 1, got: yes" ]]
 
   # Act
   tool --render both status text
@@ -321,6 +323,19 @@ STUB
   # Assert
   [[ "${status}" -eq 1 ]]
   [[ "${output}" == "ram-revamped: --render must be jobs or options, got: both" ]]
+}
+
+@test "commands - doctor names the notifier" {
+  # Arrange
+  linux
+  quiet notify-send ':'
+
+  # Act
+  tool doctor
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" =~ notifier\ +ok\ +notify-send ]]
 }
 
 @test "commands - on Linux doctor names the two files it reads, ps and a default key someone else holds" {

@@ -248,6 +248,14 @@ set -g @ram_revamped_compact 'percentage fg_color'
 | `@ram_revamped_fixed_width` | `off` | `on`でパーセントを4文字に揃え、`9%`が`42%`に変わってもステータス行がずれないようにします |
 | `@ram_revamped_<metric>_width` | 空 | 1つの値をこの文字数に揃えます。長い値は切り詰めません |
 
+### 通知
+
+`@ram_revamped_notify` を `1` にすると、使用中のメモリが高の段階にあると判定したサンプルが、タイトル "Memory almost full" のデスクトップ通知を 1 回送り、次の通知はメモリがその段階を出たあとだけです。高の段階が始まる度は `@ram_revamped_high_thresh` で決まります。通知には Linux では `notify-send`、macOS では `osascript` が必要で、使われるものは `ram-revamped doctor` が示します。
+
+| オプション | 既定値 | 意味 |
+| :----------- | :------- | :----- |
+| `@ram_revamped_notify` | `0` | `1`で使用中のメモリが高の段階に入るとデスクトップ通知を送ります。1回の期間につき1回です |
+
 ### ポップアップ
 
 | オプション | 既定値 | 意味 |
@@ -267,6 +275,7 @@ set -g @ram_revamped_compact 'percentage fg_color'
 | `@ram_revamped_out_<metric>` | オプションモードでの各指標の描画済みの値です |
 | `@ram_revamped_ticker_pid` | オプションモードのバックグラウンドのプロセスのIDです |
 | `@ram_revamped_percent` などの値、`_ts`、`_lock` | 保存した計測値、それぞれの読み取り時刻と更新ロック |
+| `@ram_revamped_notified` | 現在の高メモリ使用の期間を通知済みなら 1 です |
 
 ## キーバインド
 

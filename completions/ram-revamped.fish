@@ -72,3 +72,4 @@ complete -c ram-revamped -l reclaimable-width -x -d 'width of the reclaimable si
 complete -c ram-revamped -l top-process-width -x -d 'width of the top process'
 complete -c ram-revamped -l graph-width -x -d 'width of the graph'
 complete -c ram-revamped -l trend-width -x -d 'width of the trend'
+complete -c ram-revamped -l notify -x -a '0 1' -d '1 notifies once when the memory reaches its high tier'
