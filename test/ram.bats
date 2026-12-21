@@ -95,6 +95,18 @@ shown_as() {
   [[ "${output}" == "3.9G" ]]
 }
 
+@test "ram - the compact form leaves a size with no unit letter as it is" {
+  # Arrange
+  sampled 55
+  option reclaimable '512'
+
+  # Act
+  shown_as compact reclaimable
+
+  # Assert
+  [[ "${output}" == "512" ]]
+}
+
 @test "ram - the compact form leaves a percent as it is" {
   # Arrange
   sampled 55
@@ -128,6 +140,19 @@ shown_as() {
 
   # Assert
   [[ "${output}" == "RAM 55% " ]]
+}
+
+@test "ram - the compact cut leaves the locale unset when the caller had none" {
+  # Arrange
+  sampled 55
+  local script="unset LC_ALL; ram_revamped_load; RAM_REVAMPED_FORM=compact; ram_revamped_show text; printf \"\\n[%s]\\n\" \"\${LC_ALL-unset}\""
+
+  # Act
+  lib_run ram "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "RAM 55% " ]]
+  [[ "${lines[1]}" == "[unset]" ]]
 }
 
 @test "ram - the compact form of the graph draws only the last five readings" {
