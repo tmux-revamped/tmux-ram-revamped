@@ -155,6 +155,19 @@ shown_as() {
   [[ "${lines[1]}" == "[unset]" ]]
 }
 
+@test "ram - the compact cut keeps the caller's locale" {
+  # Arrange
+  sampled 55
+  local script="LC_ALL=POSIX; ram_revamped_load; RAM_REVAMPED_FORM=compact; ram_revamped_show text; printf \"\\n[%s]\\n\" \"\${LC_ALL}\""
+
+  # Act
+  lib_run ram "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "RAM 55% " ]]
+  [[ "${lines[1]}" == "[POSIX]" ]]
+}
+
 @test "ram - the compact form of the graph draws only the last five readings" {
   # Arrange
   local low mid
