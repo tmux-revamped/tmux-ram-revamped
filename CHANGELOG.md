@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.1.0](https://github.com/tmux-revamped/tmux-ram-revamped/compare/v4.0.1...v4.1.0) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([66a5c95](https://github.com/tmux-revamped/tmux-ram-revamped/commit/66a5c956978e077611d2871091b9fc5a62fda7a5))
+* offer no file after a fish option's value ([96502d1](https://github.com/tmux-revamped/tmux-ram-revamped/commit/96502d1642fcb387b1dbb4ed6af03a1b2b8cc781))
+
+### Features
+
+* draw shorter ram forms on narrow clients ([577d4bd](https://github.com/tmux-revamped/tmux-ram-revamped/commit/577d4bd289cf657f6c094101468f2c95f89f0a93))
+* drop detail placeholders on narrow clients ([29af37a](https://github.com/tmux-revamped/tmux-ram-revamped/commit/29af37a54147091d136f0f6e82ef95bd3712beef))
+* notify when memory is almost full ([87bc4e4](https://github.com/tmux-revamped/tmux-ram-revamped/commit/87bc4e4fc6f22cf934cae65f16a020f0a18ae526))
+
 ## [4.0.1](https://github.com/tmux-revamped/tmux-ram-revamped/compare/v4.0.0...v4.0.1) (2026-12-01)
 
 ### Bug Fixes
